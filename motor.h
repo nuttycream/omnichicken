@@ -1,0 +1,37 @@
+#ifndef MOTOR_H_
+#define MOTOR_H_
+
+#include <stdint.h>
+
+// gpio config for motor hat
+#define PWMA PCA_CHANNEL_0
+#define AIN1 PCA_CHANNEL_1
+#define AIN2 PCA_CHANNEL_2
+#define PWMB PCA_CHANNEL_5
+#define BIN1 PCA_CHANNEL_3
+#define BIN2 PCA_CHANNEL_4
+
+// initialize motor hat
+// accepts PWM frequency
+int init_motor_hat(uint16_t frequency);
+
+// run motor
+// motor can be:
+//  -> 0: MA
+//  -> 1: MB
+// direction is either:
+//  -> 0: backward
+//  -> 1: forward
+// speed is in percentage
+int run_motor(int motor, int speed, int direction);
+
+// stop motor
+// motor can be:
+//  -> 0: MA
+//  -> 1: MB
+int stop_motor(int motor);
+
+// cleanup motor driver hat
+int cleanup_motor();
+
+#endif // !MOTOR_H_
