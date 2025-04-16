@@ -21,6 +21,7 @@
 #include "sys/mman.h"
 
 #include <fcntl.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -54,10 +55,10 @@ int switch_hardware_address(int option) {
     }
 
     if (option == 0) {
-        printf("switching to bcm2710 %d\n", BCM2710_PERI_BASE);
+        printf("switching to bcm2710 0x%x\n", BCM2710_PERI_BASE);
         current_peri_base = BCM2710_PERI_BASE;
     } else {
-        printf("switching to bcm2708 %d\n", BCM2708_PERI_BASE);
+        printf("switching to bcm2708 0x%x\n", BCM2708_PERI_BASE);
         current_peri_base = BCM2708_PERI_BASE;
     }
 
@@ -66,7 +67,7 @@ int switch_hardware_address(int option) {
     }
 
     printf("remapping gpio with new addy\n");
-    return setup_gpio();
+    return setup_gpio(current_peri_base);
 }
 
 int validate_gpio_pin(int pin) {
@@ -163,8 +164,17 @@ int get_gpio(int gpio_pin) {
 }
 
 // Set up a memory regions to access GPIO
-int setup_gpio() {
-    printf("gpio: setting up with address %d\n", current_peri_base);
+int setup_gpio(int addr_option) {
+
+    if (addr_option < 0 || addr_option > 1) {
+        printf("error: addr_option must be 0-1\n");
+        return -1;
+    }
+
+    printf("gpio: setting up with address 0x%x\n", current_peri_base);
+
+    current_peri_base =
+        (addr_option == 0) ? BCM2710_PERI_BASE : BCM2708_PERI_BASE;
 
     /* open /dev/mem */
     if ((mem_fd = open("/dev/mem", O_RDWR | O_SYNC)) < 0) {
@@ -272,14 +282,14 @@ int terminate_gpio() {
 
 // Initializes device with address
 // See defines for default values
-int setup_i2c() {
-    printf("setting up i2c with addr %d\n", I2C_ADDR);
+int setup_i2c(int address) {
     if (I2C_begin(I2C_DEV_DIR) < 0) {
         printf("error: failed to init i2c dev\n");
         return -1;
     }
 
-    if (I2C_setSlaveAddress(I2C_ADDR) < 0) {
+    printf("setting up i2c with addr 0x%x\n", address);
+    if (I2C_setSlaveAddress(address) < 0) {
         printf("error: failed to init i2c dev\n");
         return -1;
     }

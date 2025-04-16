@@ -50,7 +50,7 @@ extern unsigned int current_peri_base;
 extern volatile unsigned *gpio;
 
 // Set up a memory regions to access GPIO
-extern int setup_gpio();
+extern int setup_gpio(int addr_option);
 extern int terminate_gpio();
 
 // Switch between BCM2710 & BCM2708 addresses
@@ -80,7 +80,7 @@ extern int set_gpio_pulldown(int gpio_pin, int wait_time);
 extern int set_gpio_pullup(int gpio_pin, int wait_time);
 
 // I2C functions
-extern int setup_i2c();
+int setup_i2c(int address);
 extern int write_byte_i2c(int cmd, int value);
 extern int read_byte_i2c(int cmd);
 extern int read_word_i2c(int cmd);
