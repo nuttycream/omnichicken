@@ -11,14 +11,14 @@ ifdef TARGET_CC
 else
   CC=gcc
 endif
-CFLAGS= -Wall -g -I. -static
+CFLAGS= -Wall -g -I.
 # To add libraries, add "-l <libname>", for multiple repeat prior for each lib.
-LIBS = -l pthread -lm
+LIBS = -l pthread -lpigpio -lm 
 
 DEPS = 
 ARCH = $(shell uname -m)
 
-ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o
+ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o pca.o
 
 OBJ = $(ROOTNAME).o $(ADDOBJ)
 
@@ -40,4 +40,6 @@ run: $(ROOTNAME)
 vrun: $(ROOTNAME)
 	valgrind --leak-check=full --track-origins=yes ./$(ROOTNAME) $(RUNOPTIONS) 
 
+deploy:
+	rsync -avz $(REMOTE_DIR) $(REMOTE_HOST):$(REMOTE_DIR)
 
