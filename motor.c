@@ -123,10 +123,10 @@ int cleanup_motor() {
     printf("cleaning up motor hat\n");
 
     setup_i2c(MOTORHAT_1);
-    cleanup_motor();
+    terminate_i2c();
 
     setup_i2c(MOTORHAT_2);
-    cleanup_motor();
+    terminate_i2c();
 
     return 0;
 }
