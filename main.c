@@ -48,7 +48,7 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    if (init_motor_hat(PWM_FREQ < 0)) {
+    if (init_motor_hat(PWM_FREQ) < 0) {
         fprintf(stderr, "motorhats initialization failed.\n");
         return EXIT_FAILURE;
     }
