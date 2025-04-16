@@ -11,6 +11,10 @@
 #define BIN1 PCA_CHANNEL_3
 #define BIN2 PCA_CHANNEL_4
 
+// see i2cdetect -y 1
+#define MOTORHAT_1 0x40
+#define MOTORHAT_2 0x50
+
 // initialize motor hat
 // accepts PWM frequency
 int init_motor_hat(uint16_t frequency);
@@ -19,6 +23,7 @@ int init_motor_hat(uint16_t frequency);
 // motor can be:
 //  -> 0: MA
 //  -> 1: MB
+//  -> 2: MC
 // direction is either:
 //  -> 0: backward
 //  -> 1: forward
@@ -29,6 +34,7 @@ int run_motor(int motor, int speed, int direction);
 // motor can be:
 //  -> 0: MA
 //  -> 1: MB
+//  -> 2: MC
 int stop_motor(int motor);
 
 // cleanup motor driver hat
