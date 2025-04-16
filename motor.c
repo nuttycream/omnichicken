@@ -97,6 +97,7 @@ int stop_motor(int motor) {
         return -1;
     }
 
+    // handle explicit switch
     if (motor < 2) {
         if (setup_i2c(MOTORHAT_1) < 0) {
             printf("error: failed to switch motorhat 0x%x\n", MOTORHAT_1);
