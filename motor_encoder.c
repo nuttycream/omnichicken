@@ -2,6 +2,15 @@
 #include "pigpio.h"
 #include <unistd.h>
 
+unsigned char BYTE_MODE[] = {ONEBYTE_COUNTER, TWOBYTE_COUNTER,
+                             THREEBYTE_COUNTER, FOURBYTE_COUNTER};
+
+unsigned char setMDR0[] = {WRITE_MODE0, FOURX_COUNT};
+unsigned char setMDR1[] = {WRITE_MODE1, FOURBYTE_COUNTER};
+unsigned char clearStatus[] = {CLEAR_STATUS};
+unsigned char clearCounter[] = {CLEAR_COUNTER};
+unsigned char readCounterMsg[] = {READ_COUNTER, 0, 0, 0, 0};
+
 int read_motor_encoder_counter(int chip_enable) {
     {
         char dataFromChip[20];

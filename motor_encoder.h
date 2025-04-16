@@ -19,9 +19,6 @@
 #define TWOBYTE_COUNTER 0x02
 #define ONEBYTE_COUNTER 0x03
 
-unsigned char BYTE_MODE[] = {ONEBYTE_COUNTER, TWOBYTE_COUNTER,
-                             THREEBYTE_COUNTER, FOURBYTE_COUNTER};
-
 #define GPIO00 0  //Physical Pin 27 (ID_SD, I2C ID - Reserved)
 #define GPIO01 1  //Physical Pin 28 (ID_SC, I2C ID - Reserved)
 #define GPIO02 2  //Physical Pin 3 (SDA1 I2C)
@@ -57,12 +54,6 @@ unsigned char BYTE_MODE[] = {ONEBYTE_COUNTER, TWOBYTE_COUNTER,
 
 #define SPI0_CE0 GPIO08 //Physical Pin 24
 #define SPI0_CE1 GPIO07 //Physical Pin 26
-
-unsigned char setMDR0[] = {WRITE_MODE0, FOURX_COUNT};
-unsigned char setMDR1[] = {WRITE_MODE1, FOURBYTE_COUNTER};
-unsigned char clearStatus[] = {CLEAR_STATUS};
-unsigned char clearCounter[] = {CLEAR_COUNTER};
-unsigned char readCounterMsg[] = {READ_COUNTER, 0, 0, 0, 0};
 
 /*************************************************************************
  *   LS7336R Read Counter
