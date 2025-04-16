@@ -35,7 +35,6 @@
 
 #define I2C_DEBUG 0
 #if I2C_DEBUG
-#define I2C_Debug(__info, ...) printf("Debug: " __info, ##__VA_ARGS__)
 #else
 #define I2C_Debug(__info, ...)
 #endif
