@@ -12,7 +12,6 @@
 #include <fcntl.h>
 #include "terminal_control.h"
 
-
 #define MOTORA 0
 #define MOTORB 1
 #define MOTORC 2
@@ -31,60 +30,36 @@
 static volatile sig_atomic_t keep_running = 1;
 
 static void sig_handler(int _) {
-    (void)_;
+    (void)_; 
     keep_running = 0;
-}
-
-int getKeyPressed() {
-    struct termios oldt, newt;
-    int ch = -1;
-    int tty_fd = open("/dev/tty", O_RDWR);
-
-    if (tty_fd == -1) {
-        perror("open /dev/tty failed");
-        return -1;
-    }
-
-    tcgetattr(tty_fd, &oldt);
-    newt = oldt;
-    newt.c_lflag &= ~(ICANON | ECHO);
-    tcsetattr(tty_fd, TCSANOW, &newt);
-    fcntl(tty_fd, F_SETFL, O_NONBLOCK);
-    char c;
-    if (read(tty_fd, &c, 1) > 0) {
-        ch = (int)c;
-    }
-    tcsetattr(tty_fd, TCSANOW, &oldt);
-    close(tty_fd);
-    return ch;
 }
 
 int main(int argc, char *argv[]) {
 
     if (signal(SIGINT, sig_handler) == SIG_ERR) {
-        fprintf(stderr, "gpio initialization failed.\n");
+        fprintf(stderr, "gpio initialization failed.");
         return EXIT_FAILURE;
     }
 
     if (setup_gpio(1) < 0) {
-        fprintf(stderr, "gpio initialization failed.\n");
+        fprintf(stderr, "gpio initialization failed.");
         return EXIT_FAILURE;
     }
 
     if (gpioInitialise() < 0) {
-        fprintf(stderr, "pigpio initialization failed.\n");
+        fprintf(stderr, "pigpio initialization failed.");
         return EXIT_FAILURE;
     }
 
     if (init_motor_hat(PWM_FREQ) < 0) {
-        fprintf(stderr, "motorhats initialization failed.\n");
+        fprintf(stderr, "motorhats initialization failed.");
         return EXIT_FAILURE;
     }
 
     int ret = init_motor_encoder_chip(SPI0_CE0);
     ret += init_motor_encoder_chip(SPI0_CE1);
     if (ret != 0) {
-        fprintf(stderr, "err initializing the LS7336R chip.\n");
+        fprintf(stderr, "err initializing the LS7336R chip.");
         return EXIT_FAILURE;
     }
 
