@@ -23,23 +23,26 @@
 #include "motor_encoder.h"
 
 int main() {
+    printf("Starting robot controller...\n");
+
     if (gpioInitialise() < 0) {
         fprintf(stderr, "Failed to initialize pigpio.\n");
         return 1;
+    } else {
+        printf("pigpio initialized successfully!\n");
     }
 
     setNonBlockingInput();
     srand(time(NULL));
 
+    printf("Initializing motor encoders...\n");
     init_motor_encoder_chip(ENC_A_CS);
     init_motor_encoder_chip(ENC_B_CS);
     init_motor_encoder_chip(ENC_C_CS);
 
+    printf("Encoders initialized. Entering main loop.\n");
+
     // Initialize PID controllers for each motor (A, B, C)
-    // kp = 0.6: proportional gain
-    // ki = 0.1: integral gain
-    // kd = 0.05: derivative gain
-    // prev_error and integral start at 0
     PID pidA = {0.6, 0.1, 0.05, 0, 0};
     PID pidB = {0.6, 0.1, 0.05, 0, 0};
     PID pidC = {0.6, 0.1, 0.05, 0, 0};
@@ -51,6 +54,7 @@ int main() {
     while (1) {
         char ch = getchar();
         if (ch != EOF) {
+            printf("Key pressed: %c\n", ch);
             if (ch == 'w') movement = FORWARD;
             else if (ch == 's') movement = BACKWARD;
             else if (ch == 'a') movement = ROTATE_LEFT;
@@ -59,6 +63,8 @@ int main() {
         }
 
         float distance = getDistanceCM();
+        printf("Distance: %.2f cm | Movement: %d\n", distance, movement);
+
         if (distance < OBSTACLE_THRESHOLD_CM && movement == FORWARD) {
             printf("\nObstacle at %.2f cm — Avoiding...\n", distance);
             stopAllMotors(); sleep(1);
@@ -111,9 +117,10 @@ int main() {
 
         setMotorSpeed(A_PWM, pwmA);
         setMotorSpeed(B_PWM, pwmB);
+        setMotorSpeed(C_PWM, pwmC);
 
-        printf("Dist: %.1f | A: %.1f | B: %.1f | C: %.1f cm/s | PWM: A=%d B/C=%d   \r",
-               distance, speedA, speedB, speedC, pwmA, pwmB);
+        printf("PWM: A=%d B=%d C=%d | Speed: A=%.2f B=%.2f C=%.2f cm/s\r",
+               pwmA, pwmB, pwmC, speedA, speedB, speedC);
         fflush(stdout);
 
         usleep(100000);
