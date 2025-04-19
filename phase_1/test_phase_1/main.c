@@ -10,6 +10,8 @@
 #include <unistd.h>
 #include <termios.h>
 #include <fcntl.h>
+#include "terminal_control.h"
+
 
 #define MOTORA 0
 #define MOTORB 1
