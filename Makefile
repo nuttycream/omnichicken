@@ -4,6 +4,7 @@ ROOTNAME=main
 RUNOPTIONS=
 
 REMOTE_HOST=pi70@raspberrypi70
+#REMOTE_HOST=pi08@192.168.68.70
 REMOTE_DIR=~/bot/
 
 ifdef TARGET_CC
@@ -41,5 +42,5 @@ vrun: $(ROOTNAME)
 	valgrind --leak-check=full --track-origins=yes ./$(ROOTNAME) $(RUNOPTIONS) 
 
 deploy:
-	rsync -avz $(REMOTE_DIR) $(REMOTE_HOST):$(REMOTE_DIR)
+	rsync -avz ./ $(REMOTE_HOST):$(REMOTE_DIR)
 
