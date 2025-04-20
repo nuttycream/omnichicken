@@ -95,8 +95,8 @@ int main() {
             switch (ch) {
                 case 'w': direction = FORWARD; break;
                 case 's': direction = BACKWARD; break;
-                case 'q': direction = STRAFE_LEFT; break;
-                case 'e': direction = STRAFE_RIGHT; break;
+                case 'e': direction = STRAFE_LEFT; break;
+                case 'q': direction = STRAFE_RIGHT; break;
                 case 'x': direction = -1;
                           stop_motor(MOTORA);
                           stop_motor(MOTORB);
