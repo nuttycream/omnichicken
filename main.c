@@ -3,26 +3,64 @@
 #include "motor_encoder.h"
 #include "pigpio.h"
 
+#include <fcntl.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <sys/select.h>
+#include <sys/time.h>
+#include <sys/types.h>
+#include <termios.h>
 #include <unistd.h>
 
 #define MOTORA 0
 #define MOTORB 1
 #define MOTORC 2
 
-#define MOTORHAT1 0x40
-#define MOTORHAT2 0x50
-
 #define PWM_FREQ 100
 #define FORWARD 0
 #define BACKWARD 1
+#define STRAFE_LEFT 2
+#define STRAFE_RIGHT 3
 
-// rate of acceleration/deacceleration
-// in ms
-// 200ms default
-#define RATE 200000
+// rate of acceleration/de-acceleration
+// 100ms default
+#define RATE 100000
+
+// preprocessor macro to allow for wasd
+// controls
+#define ALLOW_MAN_CTRL 1
+#if ALLOW_MAN_CTRL
+static struct termios orig_termios;
+
+void reset_terminal_mode() { tcsetattr(0, TCSANOW, &orig_termios); }
+
+void set_conio_terminal_mode() {
+    struct termios new_termios;
+    tcgetattr(0, &orig_termios);
+    new_termios = orig_termios;
+    new_termios.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(0, TCSANOW, &new_termios);
+    atexit(reset_terminal_mode);
+}
+
+int kbhit() {
+    struct timeval tv = {0L, 0L};
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(0, &fds);
+    return select(1, &fds, NULL, NULL, &tv);
+}
+
+int getch() {
+    int r;
+    unsigned char c;
+    if ((r = read(0, &c, sizeof(c))) < 0)
+        return r;
+    else
+        return c;
+}
+#endif
 
 static volatile sig_atomic_t keep_running = 1;
 
@@ -60,52 +98,61 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+#if ALLOW_MAN_CTRL
+    printf("Use WASD to control, Q/E to strafe, X to stop. CTRL+C to exit.\n");
+    set_conio_terminal_mode();
+#endif
+
+    // WOOOOO LETS PUT THIS IN ipc.h
+    int direction = -1;
+
     while (keep_running) {
-        printf("max speed\n");
-        if (run_motor(MOTORA, 100, FORWARD) != 0) {
-            printf("error: failed to run_motor a to 100\n");
-            keep_running = 0;
-            break;
-        }
-        if (run_motor(MOTORB, 100, FORWARD) != 0) {
-            printf("error: failed to run_motor b to 100\n");
-            keep_running = 0;
-            break;
-        }
-        if (run_motor(MOTORC, 100, FORWARD) != 0) {
-            printf("error: failed to run_motor c to 100\n");
-            keep_running = 0;
-            break;
-        }
-        sleep(4);
 
-        // slow down to 15% GRADUALLY
-        for (int i = 100; i > 15; i--) {
-            printf("curr_speed:%d\n", i);
-            if (run_motor(MOTORA, i, FORWARD) != 0) {
-                printf("error: failed to run_motor to %d\n", i);
-                keep_running = 0;
+#if ALLOW_MAN_CTRL
+        if (kbhit()) {
+            char ch = getch();
+            switch (ch) {
+            case 'w':
+                direction = FORWARD;
                 break;
-            }
-            if (run_motor(MOTORB, i, FORWARD) != 0) {
-                printf("error: failed to run_motor to %d\n", i);
-                keep_running = 0;
+            case 's':
+                direction = BACKWARD;
                 break;
-            }
-            if (run_motor(MOTORC, i, FORWARD) != 0) {
-                printf("error: failed to run_motor to %d\n", i);
-                keep_running = 0;
+            case 'e':
+                direction = STRAFE_LEFT;
                 break;
+            case 'q':
+                direction = STRAFE_RIGHT;
+                break;
+            case 'x':
+                direction = -1;
+                stop_motor(MOTORA);
+                stop_motor(MOTORB);
+                stop_motor(MOTORC);
+                continue;
             }
-            // this is the rate we will GRADUALLY
-            // decrease with
-            usleep(RATE);
+        }
+#endif
+
+        if (direction == FORWARD) {
+            run_motor(MOTORA, 100, FORWARD);
+            run_motor(MOTORB, 100, FORWARD);
+            run_motor(MOTORC, 100, FORWARD);
+        } else if (direction == BACKWARD) {
+            run_motor(MOTORA, 100, BACKWARD);
+            run_motor(MOTORB, 100, BACKWARD);
+            run_motor(MOTORC, 100, BACKWARD);
+        } else if (direction == STRAFE_LEFT) {
+            run_motor(MOTORA, 100, BACKWARD);
+            run_motor(MOTORB, 100, FORWARD);
+            run_motor(MOTORC, 100, BACKWARD);
+        } else if (direction == STRAFE_RIGHT) {
+            run_motor(MOTORA, 100, FORWARD);
+            run_motor(MOTORB, 100, BACKWARD);
+            run_motor(MOTORC, 100, FORWARD);
         }
 
-        printf("stopping\n");
-        stop_motor(MOTORB);
-        stop_motor(MOTORA);
-        stop_motor(MOTORC);
+        usleep(RATE);
     }
 
     // not gonna handle these errors for now
@@ -114,17 +161,19 @@ int main(int argc, char *argv[]) {
     stop_motor(MOTORC);
     stop_motor(MOTORA);
 
+    // motor encoders
     bbSPIClose(SPI0_CE0);
     bbSPIClose(SPI0_CE1);
+
     gpioTerminate();
 
     if (cleanup_motor() != 0) {
-        printf("error: failed to cleanup motor\n");
+        fprintf(stderr, "error: failed to cleanup motor\n");
         return EXIT_FAILURE;
     }
 
     if (terminate_gpio() != 0) {
-        printf("error: failed to terminate io\n");
+        fprintf(stderr, "error: failed to terminate io\n");
         return EXIT_FAILURE;
     }
 
