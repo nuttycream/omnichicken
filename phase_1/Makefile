@@ -1,36 +1,36 @@
-#**************************************************************
-# Class:: CSC-615-01 Spring 2025
-# Name:: Shoaib Perouz, Bryan Yao, John Carter, Yuquan Xu 
-# Student ID:: 923674749, 922709642, 923104855, 920390312 
-# Github Name:: sperouz, bryao, nuttycream, yyyuquan
-#
-# Project:: Final Project
-#
-# File:: Makefile
-#
-# Description:: Makefile for compiling the Final Project
-#
-#*************************************************************
-# Makefile for Smart Robot Project
+ROOTNAME = main
 
-TARGET = robot_car
-CC = gcc
-CFLAGS = -Wall -lpigpio -lrt
+RUNOPTIONS =
+REMOTE_HOST = pi70@raspberrypi70
+REMOTE_DIR = ~/bot/
 
-SRCS = main.c robot.c motor_encoder.c
+CC ?= gcc
+CFLAGS = -Wall -g -I.
+LIBS   = -lpthread -lpigpio -lm
+
+DEPS =
+ARCH = $(shell uname -m)
+
+SRCS = main.c gpio.c rgb.c i2c.c motor.c motor_encoder.c pca.c terminal_control.c
 OBJS = $(SRCS:.c=.o)
 
-$(TARGET): $(OBJS)
-	$(CC) -o $(TARGET) $(OBJS) $(CFLAGS)
+$(ROOTNAME): $(OBJS)
+	$(CC) -o $@ $^ $(CFLAGS) $(LIBS)
 
-main.o: main.c robot.h motor_encoder.h
-	$(CC) -c main.c
-
-robot.o: robot.c robot.h
-	$(CC) -c robot.c
-
-motor_encoder.o: motor_encoder.c motor_encoder.h
-	$(CC) -c motor_encoder.c
+%.o: %.c $(DEPS)
+	$(CC) -c -o $@ $< $(CFLAGS)
 
 clean:
-	rm -f *.o $(TARGET)
+	rm -f *.o $(ROOTNAME)
+
+remote: $(ROOTNAME)
+	rsync -az $(ROOTNAME) $(REMOTE_HOST):$(REMOTE_DIR)/
+
+run: $(ROOTNAME)
+	sudo ./$(ROOTNAME) $(RUNOPTIONS)
+
+vrun: $(ROOTNAME)
+	valgrind --leak-check=full --track-origins=yes ./$(ROOTNAME) $(RUNOPTIONS)
+
+deploy:
+	rsync -avz $(REMOTE_DIR) $(REMOTE_HOST):$(REMOTE_DIR)

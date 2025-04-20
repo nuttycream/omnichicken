@@ -1,19 +1,9 @@
-/* *************************************************************************
-* Class:: CSC-615-01 Spring 2025
-* Name:: Shoaib Perouz, Bryan Yao, John Carter, Yuquan Xu 
-* Student ID:: 923674749, 922709642, 923104855, 920390312 
-* Github Name:: nuttycream
-*
-* Project:: Final Project
-*
-* File:: motor_encoder.c
-*
-* Description::
-*
-* **************************************************************************/
 #include "motor_encoder.h"
-#include <pigpio.h>
+#include "pigpio.h"
 #include <unistd.h>
+
+unsigned char BYTE_MODE[] = {ONEBYTE_COUNTER, TWOBYTE_COUNTER,
+                             THREEBYTE_COUNTER, FOURBYTE_COUNTER};
 
 unsigned char setMDR0[] = {WRITE_MODE0, FOURX_COUNT};
 unsigned char setMDR1[] = {WRITE_MODE1, FOURBYTE_COUNTER};
@@ -21,24 +11,63 @@ unsigned char clearStatus[] = {CLEAR_STATUS};
 unsigned char clearCounter[] = {CLEAR_COUNTER};
 unsigned char readCounterMsg[] = {READ_COUNTER, 0, 0, 0, 0};
 
-int init_motor_encoder_chip(int chip_enable) {
-    char dummy[10];
-    if (bbSPIOpen(chip_enable, 9, 10, 11, 100000, 0) != 0) return -1;
-    usleep(10000);
-    bbSPIXfer(chip_enable, setMDR0, dummy, 2);
-    bbSPIXfer(chip_enable, setMDR1, dummy, 2);
-    bbSPIXfer(chip_enable, clearStatus, dummy, 1);
-    bbSPIXfer(chip_enable, clearCounter, dummy, 1);
-    return 0;
-}
-
 int read_motor_encoder_counter(int chip_enable) {
-    char data[5];
-    bbSPIXfer(chip_enable, readCounterMsg, data, 5);
-    return ((int)data[1] << 24) | ((int)data[2] << 16) | ((int)data[3] << 8) | (int)data[4];
+    {
+        char dataFromChip[20];
+        bbSPIXfer(chip_enable, (char *)readCounterMsg, dataFromChip, 5);
+        int result = (((int)dataFromChip[1]) << 24) +
+                     (((int)dataFromChip[2]) << 16) +
+                     (((int)dataFromChip[3]) << 8) + ((int)dataFromChip[4]);
+        return (result);
+    }
 }
 
 int clear_motor_encoder_counter(int chip_enable) {
-    char dummy[10];
-    return bbSPIXfer(chip_enable, clearCounter, dummy, 1);
+    int ret;
+    char dataFromChip[20];
+
+    // Clear the counter
+    ret = bbSPIXfer(chip_enable, (char *)clearCounter, dataFromChip, 1);
+    // xfer succeeded
+    if (ret >= 0) {
+        ret = 0;
+    }
+    return (ret);
+}
+
+int init_motor_encoder_chip(int chip_enable) {
+
+    int ret;
+    char dataFromChip[20];
+
+    ret = bbSPIOpen(chip_enable, SPI0_MISO, SPI0_MOSI, SPI0_SCLK, 100000,
+                    0); //open SPI
+    if (ret == 0)       // open succeeded
+    {
+        usleep(10000);
+        //set MDR0 to 4x counter mode
+        ret =
+            bbSPIXfer(chip_enable, (char *)setMDR0, dataFromChip, 2); //Set MDR0
+
+        //xfer succeeded
+        if (ret >= 0) {
+            usleep(10000);
+            // set MDR1 to 4 byte counter mode
+            ret = bbSPIXfer(chip_enable, (char *)setMDR1, dataFromChip,
+                            2); //Set MDR1
+            //xfer succeeded
+            if (ret >= 0) {
+                // Clear status
+                ret = bbSPIXfer(chip_enable, (char *)clearStatus, dataFromChip,
+                                1);
+                if (ret >= 0) //xfer succeeded
+                {
+                    // Clear the counter
+                    ret = clear_motor_encoder_counter(chip_enable);
+                }
+            }
+        }
+    }
+
+    return (ret);
 }

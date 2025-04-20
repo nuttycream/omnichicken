@@ -1,131 +1,134 @@
-/* *************************************************************************
-* Class:: CSC-615-01 Spring 2025
-* Name:: Shoaib Perouz, Bryan Yao, John Carter, Yuquan Xu 
-* Student ID:: 923674749, 922709642, 923104855, 920390312 
-* Github Name:: nuttycream
-*
-* Project:: Final Project
-*
-* File:: main.c
-*
-* Description::
-*
-* **************************************************************************/
+
 #include <stdio.h>
-#include <unistd.h>
 #include <stdlib.h>
-#include <time.h>
-#include <math.h>
-#include <pigpio.h>
-#include <fcntl.h>
+#include <unistd.h>
+#include <signal.h>
 #include <termios.h>
-#include "robot.h"
+#include <fcntl.h>
+#include "gpio.h"
+#include "motor.h"
 #include "motor_encoder.h"
+#include "pigpio.h"
+
+#define MOTORA 0
+#define MOTORB 1
+#define MOTORC 2
+
+#define FORWARD 0
+#define BACKWARD 1
+#define STRAFE_LEFT 2
+#define STRAFE_RIGHT 3
+
+#define PWM_FREQ 100
+
+static struct termios orig_termios;
+
+void reset_terminal_mode() {
+    tcsetattr(0, TCSANOW, &orig_termios);
+}
+
+void set_conio_terminal_mode() {
+    struct termios new_termios;
+    tcgetattr(0, &orig_termios);
+    new_termios = orig_termios;
+    new_termios.c_lflag &= ~(ICANON | ECHO);
+    tcsetattr(0, TCSANOW, &new_termios);
+    atexit(reset_terminal_mode);
+}
+
+int kbhit() {
+    struct timeval tv = {0L, 0L};
+    fd_set fds;
+    FD_ZERO(&fds);
+    FD_SET(0, &fds);
+    return select(1, &fds, NULL, NULL, &tv);
+}
+
+int getch() {
+    int r;
+    unsigned char c;
+    if ((r = read(0, &c, sizeof(c))) < 0) return r;
+    else return c;
+}
+
+static volatile sig_atomic_t keep_running = 1;
+
+void sig_handler(int _) {
+    (void)_;
+    keep_running = 0;
+}
 
 int main() {
-    printf("Starting robot controller...\n");
-
-    if (gpioInitialise() < 0) {
-        fprintf(stderr, "Failed to initialize pigpio.\n");
-        return 1;
-    } else {
-        printf("pigpio initialized successfully!\n");
+    if (signal(SIGINT, sig_handler) == SIG_ERR) {
+        perror("signal");
+        return EXIT_FAILURE;
     }
 
-    setNonBlockingInput();
-    srand(time(NULL));
+    if (setup_gpio(1) < 0) {
+        fprintf(stderr, "GPIO setup failed\n");
+        return EXIT_FAILURE;
+    }
 
-    printf("Initializing motor encoders...\n");
-    init_motor_encoder_chip(ENC_A_CS);
-    init_motor_encoder_chip(ENC_B_CS);
-    init_motor_encoder_chip(ENC_C_CS);
+    if (gpioInitialise() < 0) {
+        fprintf(stderr, "pigpio initialization failed\n");
+        return EXIT_FAILURE;
+    }
 
-    printf("Encoders initialized. Entering main loop.\n");
+    if (init_motor_hat(PWM_FREQ) < 0) {
+        fprintf(stderr, "motor hat initialization failed\n");
+        return EXIT_FAILURE;
+    }
 
-    // Initialize PID controllers for each motor (A, B, C)
-    PID pidA = {0.6, 0.1, 0.05, 0, 0};
-    PID pidB = {0.6, 0.1, 0.05, 0, 0};
-    PID pidC = {0.6, 0.1, 0.05, 0, 0};
+    if (init_motor_encoder_chip(SPI0_CE0) != 0 || init_motor_encoder_chip(SPI0_CE1) != 0) {
+        fprintf(stderr, "motor encoder initialization failed\n");
+        return EXIT_FAILURE;
+    }
 
-    Movement movement = STOP;
-    double targetSpeed = 30.0;
-    int lastA = 0, lastB = 0, lastC = 0;
+    printf("Use WASD to control, Q/E to strafe, X to stop. CTRL+C to exit.\n");
+    set_conio_terminal_mode();
 
-    while (1) {
-        char ch = getchar();
-        if (ch != EOF) {
-            printf("Key pressed: %c\n", ch);
-            if (ch == 'w') movement = FORWARD;
-            else if (ch == 's') movement = BACKWARD;
-            else if (ch == 'a') movement = ROTATE_LEFT;
-            else if (ch == 'd') movement = ROTATE_RIGHT;
-            else if (ch == 'x') movement = STOP;
+    int direction = -1;
+
+    while (keep_running) {
+        if (kbhit()) {
+            char ch = getch();
+            switch (ch) {
+                case 'w': direction = FORWARD; break;
+                case 's': direction = BACKWARD; break;
+                case 'q': direction = STRAFE_LEFT; break;
+                case 'e': direction = STRAFE_RIGHT; break;
+                case 'x': direction = -1;
+                          stop_motor(MOTORA);
+                          stop_motor(MOTORB);
+                          stop_motor(MOTORC);
+                          continue;
+            }
+
+            if (direction == FORWARD) {
+                run_motor(MOTORA, 100, FORWARD);
+                run_motor(MOTORB, 100, FORWARD);
+                run_motor(MOTORC, 100, FORWARD);
+            } else if (direction == BACKWARD) {
+                run_motor(MOTORA, 100, BACKWARD);
+                run_motor(MOTORB, 100, BACKWARD);
+                run_motor(MOTORC, 100, BACKWARD);
+            } else if (direction == STRAFE_LEFT) {
+                run_motor(MOTORA, 100, BACKWARD);
+                run_motor(MOTORB, 100, FORWARD);
+                run_motor(MOTORC, 100, BACKWARD);
+            } else if (direction == STRAFE_RIGHT) {
+                run_motor(MOTORA, 100, FORWARD);
+                run_motor(MOTORB, 100, BACKWARD);
+                run_motor(MOTORC, 100, FORWARD);
+            }
         }
-
-        float distance = getDistanceCM();
-        printf("Distance: %.2f cm | Movement: %d\n", distance, movement);
-
-        if (distance < OBSTACLE_THRESHOLD_CM && movement == FORWARD) {
-            printf("\nObstacle at %.2f cm — Avoiding...\n", distance);
-            stopAllMotors(); sleep(1);
-
-            int turnLeft = rand() % 2;
-            Movement avoidTurn = turnLeft ? ROTATE_LEFT : ROTATE_RIGHT;
-            Movement returnTurn = turnLeft ? ROTATE_RIGHT : ROTATE_LEFT;
-
-            applyMovement(avoidTurn);
-            int turnStart = read_motor_encoder_counter(ENC_A_CS);
-            while (abs(read_motor_encoder_counter(ENC_A_CS) - turnStart) < 200) usleep(5000);
-            stopAllMotors(); sleep(1);
-
-            applyMovement(FORWARD);
-            int fwdStart = read_motor_encoder_counter(ENC_A_CS);
-            double distPulses = (50.0 / (2 * PI * WHEEL_RADIUS)) * 4 * PULSES_PER_REV;
-            while ((read_motor_encoder_counter(ENC_A_CS) - fwdStart) < (int)distPulses) usleep(5000);
-            stopAllMotors(); sleep(1);
-
-            applyMovement(returnTurn);
-            int turnBackStart = read_motor_encoder_counter(ENC_A_CS);
-            while (abs(read_motor_encoder_counter(ENC_A_CS) - turnBackStart) < 200) usleep(5000);
-            stopAllMotors(); sleep(1);
-
-            movement = FORWARD;
-            applyMovement(movement);
-            continue;
-        }
-
-        applyMovement(movement);
-
-        int countA = read_motor_encoder_counter(ENC_A_CS);
-        int countB = read_motor_encoder_counter(ENC_B_CS);
-        int countC = read_motor_encoder_counter(ENC_C_CS);
-
-        int deltaA = countA - lastA, deltaB = countB - lastB, deltaC = countC - lastC;
-        lastA = countA; lastB = countB; lastC = countC;
-
-        double revA = deltaA / (4.0 * PULSES_PER_REV);
-        double revB = deltaB / (4.0 * PULSES_PER_REV);
-        double revC = deltaC / (4.0 * PULSES_PER_REV);
-
-        double speedA = revA * (2 * PI * WHEEL_RADIUS);
-        double speedB = revB * (2 * PI * WHEEL_RADIUS);
-        double speedC = revC * (2 * PI * WHEEL_RADIUS);
-
-        int pwmA = (int)updatePID(&pidA, targetSpeed, speedA);
-        int pwmB = (int)updatePID(&pidB, targetSpeed, speedB);
-        int pwmC = (int)updatePID(&pidC, targetSpeed, speedC);
-
-        setMotorSpeed(A_PWM, pwmA);
-        setMotorSpeed(B_PWM, pwmB);
-        setMotorSpeed(C_PWM, pwmC);
-
-        printf("PWM: A=%d B=%d C=%d | Speed: A=%.2f B=%.2f C=%.2f cm/s\r",
-               pwmA, pwmB, pwmC, speedA, speedB, speedC);
-        fflush(stdout);
 
         usleep(100000);
     }
 
+    stop_motor(MOTORA);
+    stop_motor(MOTORB);
+    stop_motor(MOTORC);
     gpioTerminate();
     return 0;
 }
