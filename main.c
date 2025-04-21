@@ -23,13 +23,18 @@
 #define STRAFE_LEFT 2
 #define STRAFE_RIGHT 3
 
+#define MAX_SPEED 100
+#define MIN_SPEED 0
+
 // rate of acceleration/de-acceleration
 // 100ms default
 #define RATE 100000
 
-// preprocessor macro to allow for wasd
-// controls
+// preprocessor macro to allow for
+// wasd controls
+// todo: move this to its own term.h
 #define ALLOW_MAN_CTRL 1
+
 #if ALLOW_MAN_CTRL
 static struct termios orig_termios;
 
@@ -135,21 +140,21 @@ int main(int argc, char *argv[]) {
 #endif
 
         if (direction == FORWARD) {
-            run_motor(MOTORA, 100, FORWARD);
-            run_motor(MOTORB, 100, FORWARD);
-            run_motor(MOTORC, 100, FORWARD);
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
         } else if (direction == BACKWARD) {
-            run_motor(MOTORA, 100, BACKWARD);
-            run_motor(MOTORB, 100, BACKWARD);
-            run_motor(MOTORC, 100, BACKWARD);
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
         } else if (direction == STRAFE_LEFT) {
-            run_motor(MOTORA, 100, BACKWARD);
-            run_motor(MOTORB, 100, FORWARD);
-            run_motor(MOTORC, 100, BACKWARD);
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
         } else if (direction == STRAFE_RIGHT) {
-            run_motor(MOTORA, 100, FORWARD);
-            run_motor(MOTORB, 100, BACKWARD);
-            run_motor(MOTORC, 100, FORWARD);
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
         }
 
         usleep(RATE);
