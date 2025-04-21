@@ -1,4 +1,5 @@
 #include "gpio.h"
+#include "ipc.h"
 #include "motor.h"
 #include "motor_encoder.h"
 #include "pigpio.h"
@@ -109,12 +110,16 @@ int main(int argc, char *argv[]) {
     }
 
 #if ALLOW_MAN_CTRL
-    printf("Use WASD to control, Q/E to strafe, X to stop. CTRL+C to exit.\n");
+    printf("Use W-forward S-backward, Q/E to strafe, X to stop. CTRL+C to "
+           "exit.\n");
     set_conio_terminal_mode();
 #endif
 
-    // WOOOOO LETS PUT THIS IN ipc.h
-    int direction = -1;
+    Shared shared = {.direction = -1, .motor_power = {0, 0, 0}
+
+    };
+
+    int shared_fd = create_shared(&shared);
 
     while (keep_running) {
 
@@ -123,19 +128,19 @@ int main(int argc, char *argv[]) {
             char ch = getch();
             switch (ch) {
             case 'w':
-                direction = FORWARD;
+                shared.direction = FORWARD;
                 break;
             case 's':
-                direction = BACKWARD;
+                shared.direction = BACKWARD;
                 break;
             case 'e':
-                direction = STRAFE_LEFT;
+                shared.direction = STRAFE_LEFT;
                 break;
             case 'q':
-                direction = STRAFE_RIGHT;
+                shared.direction = STRAFE_RIGHT;
                 break;
             case 'x':
-                direction = -1;
+                shared.direction = -1;
                 stop_motor(MOTORA);
                 stop_motor(MOTORB);
                 stop_motor(MOTORC);
@@ -144,23 +149,49 @@ int main(int argc, char *argv[]) {
         }
 #endif
 
-        if (direction == FORWARD) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, FORWARD);
-        } else if (direction == BACKWARD) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == STRAFE_LEFT) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == STRAFE_RIGHT) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            run_motor(MOTORC, MAX_SPEED, FORWARD);
+        if (shared.direction == FORWARD) {
+            run_motor(MOTORA, 100, FORWARD);
+            run_motor(MOTORB, 100, FORWARD);
+            run_motor(MOTORC, 100, FORWARD);
+
+            // LOL
+            shared.motor_power[0] = 100;
+            shared.motor_power[1] = 100;
+            shared.motor_power[2] = 100;
+        } else if (shared.direction == BACKWARD) {
+            run_motor(MOTORA, 100, BACKWARD);
+            run_motor(MOTORB, 100, BACKWARD);
+            run_motor(MOTORC, 100, BACKWARD);
+
+            shared.motor_power[0] = -100;
+            shared.motor_power[1] = -100;
+            shared.motor_power[2] = -100;
+        } else if (shared.direction == STRAFE_LEFT) {
+            run_motor(MOTORA, 100, BACKWARD);
+            run_motor(MOTORB, 100, FORWARD);
+            run_motor(MOTORC, 100, BACKWARD);
+
+            shared.motor_power[0] = -100;
+            shared.motor_power[1] = 100;
+            shared.motor_power[2] = -100;
+        } else if (shared.direction == STRAFE_RIGHT) {
+            run_motor(MOTORA, 100, FORWARD);
+            run_motor(MOTORB, 100, BACKWARD);
+            run_motor(MOTORC, 100, FORWARD);
+
+            shared.motor_power[0] = 100;
+            shared.motor_power[1] = -100;
+            shared.motor_power[2] = 100;
+        } else {
+            shared.motor_power[0] = 0;
+            shared.motor_power[1] = 0;
+            shared.motor_power[2] = 0;
         }
+
+        // dont handle failure for now
+        // just continue and have the func
+        // fprintf
+        update_shared(shared_fd, &shared);
 
         usleep(RATE);
     }
@@ -184,6 +215,11 @@ int main(int argc, char *argv[]) {
 
     if (terminate_gpio() != 0) {
         fprintf(stderr, "error: failed to terminate io\n");
+        return EXIT_FAILURE;
+    }
+
+    if (terminate_shared(shared_fd) < 0) {
+        fprintf(stderr, "error: failed to terminate shared mem\n");
         return EXIT_FAILURE;
     }
 
