@@ -43,6 +43,8 @@ int update_shared(int fd, Shared *shared) {
         return -1;
     }
 
+    shared->ver++;
+
     memcpy(mem, shared, MEM_SIZE);
 
     if (munmap(mem, MEM_SIZE) != 0) {

@@ -115,10 +115,8 @@ int main(int argc, char *argv[]) {
     set_conio_terminal_mode();
 #endif
 
-    Shared shared = {.direction = -1, .motor_power = {0, 0, 0}
-
-    };
-
+    // shared mem object for omniscient
+    Shared shared = {.ver = 0, .direction = -1, .motor_power = {0, 0, 0}};
     int shared_fd = create_shared(&shared);
 
     while (keep_running) {

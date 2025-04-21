@@ -16,6 +16,13 @@
 // rgb status
 // etc
 typedef struct {
+    // we'll check for version
+    // number per update
+    // seems jank but the other option
+    // is to check for modified 0/1
+    // but the rust code needs W perms
+    // which i dont want
+    int ver;
     int direction;
     int motor_power[3];
 } Shared;
