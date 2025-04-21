@@ -81,7 +81,12 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    if (setup_gpio(1) < 0) {
+    if (detect_peripheral_base() < 0) {
+        fprintf(stderr, "error: somehow couldn't detect gpio addr\n");
+        printf("defaulting to 0x%x\n", current_peri_base);
+    }
+
+    if (setup_gpio() < 0) {
         fprintf(stderr, "gpio initialization failed.\n");
         return EXIT_FAILURE;
     }
