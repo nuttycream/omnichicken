@@ -3,6 +3,7 @@
 #include "motor_encoder.h"
 #include "obstacle.h"
 #include "pigpio.h"
+#include "sig.h"
 
 #include <fcntl.h>
 #include <pthread.h>
@@ -69,13 +70,6 @@ int getch() {
 }
 #endif
 
-static volatile sig_atomic_t keep_running = 1;
-
-static void sig_handler(int _) {
-    (void)_;
-    keep_running = 0;
-}
-
 int main(int argc, char *argv[]) {
 
     if (detect_peripheral_base() < 0) {
@@ -103,10 +97,7 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    if (signal(SIGINT, sig_handler) == SIG_ERR) {
-        fprintf(stderr, "gpio initialization failed.\n");
-        return EXIT_FAILURE;
-    }
+    setup_sig_handle();
 
     int ret = init_motor_encoder_chip(SPI0_CE0);
     ret += init_motor_encoder_chip(SPI0_CE1);
