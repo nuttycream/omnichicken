@@ -49,7 +49,7 @@ void *detect_obstacle(void *args) {
 
         timeout_amt = 0;
 
-        while (!(get_gpio(ECHO_PIN)) && timeout_amt < 300000) {
+        while (!(get_gpio(ECHO_PIN)) && timeout_amt < 30000) {
             timeout_amt++;
             usleep(1);
         }
@@ -58,7 +58,7 @@ void *detect_obstacle(void *args) {
         // from the main while loop?
         if (timeout_amt >= 30000) {
             fprintf(stderr, "error: timedout waiting for echo pulse start\n");
-            usleep(600000);
+            usleep(60000);
             continue;
         }
 
@@ -73,7 +73,7 @@ void *detect_obstacle(void *args) {
 
         if (timeout_amt >= 30000) {
             fprintf(stderr, "error: timedout waiting for echo pulse end\n");
-            usleep(600000);
+            usleep(60000);
             continue;
         }
 

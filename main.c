@@ -4,7 +4,6 @@
 #include "obstacle.h"
 #include "pigpio.h"
 
-#include <cstddef>
 #include <fcntl.h>
 #include <pthread.h>
 #include <signal.h>
