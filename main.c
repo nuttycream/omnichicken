@@ -20,8 +20,8 @@
 #define PWM_FREQ 100
 #define FORWARD 0
 #define BACKWARD 1
-#define STRAFE_LEFT 2
-#define STRAFE_RIGHT 3
+#define ROTATE_LEFT 2
+#define ROTATE_RIGHT 3
 
 #define MAX_SPEED 100
 #define MIN_SPEED 0
@@ -129,10 +129,10 @@ int main(int argc, char *argv[]) {
                 direction = BACKWARD;
                 break;
             case 'e':
-                direction = STRAFE_LEFT;
+                direction = ROTATE_LEFT;
                 break;
             case 'q':
-                direction = STRAFE_RIGHT;
+                direction = ROTATE_RIGHT;
                 break;
             case 'x':
                 direction = -1;
@@ -152,11 +152,11 @@ int main(int argc, char *argv[]) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == STRAFE_LEFT) {
+        } else if (direction == ROTATE_LEFT) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == STRAFE_RIGHT) {
+        } else if (direction == ROTATE_RIGHT) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
             run_motor(MOTORC, MAX_SPEED, FORWARD);
