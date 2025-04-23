@@ -1,8 +1,9 @@
 #include "obstacle.h"
 #include "gpio.h"
-#include "sig.h"
+//#include "sig.h"
 #include "unistd.h"
 
+#include <signal.h>
 #include <stdio.h>
 
 volatile int obstacle_detected = 0;
@@ -11,7 +12,20 @@ long long start = 0, end = 0, pulse = 0;
 float distance = 0;
 int timeout_amt = 0;
 
+static volatile sig_atomic_t keep_running = 1;
+
+static void sig_handler(int _) {
+    (void)_;
+    keep_running = 0;
+}
+
 int setup_obstacle() {
+
+    if (signal(SIGINT, sig_handler) == SIG_ERR) {
+        fprintf(stderr, "sig handler failed for obstacle\n");
+        return EXIT_FAILURE;
+    }
+
     if (set_gpio_inp(ECHO_PIN) < 0) {
         return -1;
     }
