@@ -161,7 +161,10 @@ int main(int argc, char *argv[]) {
 #endif
 
         if (obstacle_detected == 1) {
-            printf("OBSTACLE DETECTEAD\n");
+            stop_motor(MOTORA);
+            stop_motor(MOTORB);
+            stop_motor(MOTORC);
+            continue;
         }
 
         if (direction == FORWARD) {
