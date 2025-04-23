@@ -76,11 +76,6 @@ static void sig_handler(int _) {
 
 int main(int argc, char *argv[]) {
 
-    if (signal(SIGINT, sig_handler) == SIG_ERR) {
-        fprintf(stderr, "gpio initialization failed.\n");
-        return EXIT_FAILURE;
-    }
-
     if (detect_peripheral_base() < 0) {
         fprintf(stderr, "error: somehow couldn't detect gpio addr\n");
         printf("defaulting to 0x%x\n", current_peri_base);
@@ -93,6 +88,11 @@ int main(int argc, char *argv[]) {
 
     if (gpioInitialise() < 0) {
         fprintf(stderr, "pigpio initialization failed.\n");
+        return EXIT_FAILURE;
+    }
+
+    if (signal(SIGINT, sig_handler) == SIG_ERR) {
+        fprintf(stderr, "gpio initialization failed.\n");
         return EXIT_FAILURE;
     }
 
