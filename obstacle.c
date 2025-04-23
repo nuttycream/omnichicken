@@ -1,6 +1,8 @@
 #include "obstacle.h"
 #include "gpio.h"
+#include "sig.h"
 #include "unistd.h"
+
 #include <stdio.h>
 
 volatile int obstacle_detected = 0;
@@ -26,7 +28,7 @@ int setup_obstacle() {
 
 void *detect_obstacle(void *args) {
 
-    while (1) {
+    while (keep_running) {
         if (clear_gpio(TRIG_PIN) < 0) {
             fprintf(stderr, "error: failed to clear trig pin initial\n");
             return NULL;

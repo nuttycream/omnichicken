@@ -3,6 +3,7 @@
 #include "motor_encoder.h"
 #include "obstacle.h"
 #include "pigpio.h"
+#include "sig.h"
 
 #include <fcntl.h>
 #include <pthread.h>
@@ -68,13 +69,6 @@ int getch() {
         return c;
 }
 #endif
-
-static volatile sig_atomic_t keep_running = 1;
-
-static void sig_handler(int _) {
-    (void)_;
-    keep_running = 0;
-}
 
 int main(int argc, char *argv[]) {
 
@@ -202,6 +196,10 @@ int main(int argc, char *argv[]) {
     bbSPIClose(SPI0_CE1);
 
     gpioTerminate();
+
+    for (int i = 0; i < 2; i++) {
+        pthread_join(threads[i], NULL);
+    }
 
     if (cleanup_motor() != 0) {
         fprintf(stderr, "error: failed to cleanup motor\n");

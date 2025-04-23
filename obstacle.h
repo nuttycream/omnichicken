@@ -3,8 +3,8 @@
 #include <time.h>
 #include <unistd.h>
 
-#define TRIG_PIN 5
-#define ECHO_PIN 6
+#define TRIG_PIN 18
+#define ECHO_PIN 23
 
 #define SAFE_DISTANCE_CM 30
 
