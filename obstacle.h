@@ -1,0 +1,18 @@
+#include <stdio.h>
+#include <sys/time.h>
+#include <time.h>
+#include <unistd.h>
+
+#define TRIG_PIN 5
+#define ECHO_PIN 6
+
+#define SAFE_DISTANCE_CM 30
+
+#define TRIGGER_RATE 10
+
+extern volatile int obstacle_detected;
+
+int setup_obstacle();
+void *detect_obstacle(void *args);
+long long get_microseconds();
+float get_cm(long long pulse);

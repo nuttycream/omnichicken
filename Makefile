@@ -19,7 +19,7 @@ LIBS = -l pthread -lpigpio -lm
 DEPS = 
 ARCH = $(shell uname -m)
 
-ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o pca.o
+ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o pca.o obstacle.o
 
 OBJ = $(ROOTNAME).o $(ADDOBJ)
 

@@ -1,9 +1,12 @@
 #include "gpio.h"
 #include "motor.h"
 #include "motor_encoder.h"
+#include "obstacle.h"
 #include "pigpio.h"
 
+#include <cstddef>
 #include <fcntl.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -44,7 +47,7 @@ void set_conio_terminal_mode() {
     struct termios new_termios;
     tcgetattr(0, &orig_termios);
     new_termios = orig_termios;
-    new_termios.c_lflag &= ~(ICANON | ECHO);
+    new_termios.c_lflag &= ~(ICANON | ECHO_PIN);
     tcsetattr(0, TCSANOW, &new_termios);
     atexit(reset_terminal_mode);
 }
@@ -91,13 +94,18 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    if (signal(SIGINT, sig_handler) == SIG_ERR) {
-        fprintf(stderr, "gpio initialization failed.\n");
+    if (init_motor_hat(PWM_FREQ) < 0) {
+        fprintf(stderr, "motorhats initialization failed.\n");
         return EXIT_FAILURE;
     }
 
-    if (init_motor_hat(PWM_FREQ) < 0) {
-        fprintf(stderr, "motorhats initialization failed.\n");
+    if (setup_obstacle() < 0) {
+        fprintf(stderr, "error: failed to init obstacle sensors\n");
+        return EXIT_FAILURE;
+    }
+
+    if (signal(SIGINT, sig_handler) == SIG_ERR) {
+        fprintf(stderr, "gpio initialization failed.\n");
         return EXIT_FAILURE;
     }
 
@@ -115,6 +123,21 @@ int main(int argc, char *argv[]) {
 
     // WOOOOO LETS PUT THIS IN ipc.h
     int direction = -1;
+
+    // lets handle threads here
+    pthread_t threads[1];
+
+    for (int i = 0; i < 1; i++) {
+        int res = pthread_create(&threads[i], NULL, detect_obstacle, NULL);
+        if (res != 0) {
+            fprintf(stderr, "error: failed to create thread\n");
+            // TODO: more terminations here
+            terminate_gpio();
+            terminate_i2c();
+            cleanup_motor();
+            return EXIT_FAILURE;
+        }
+    }
 
     while (keep_running) {
 
@@ -143,6 +166,10 @@ int main(int argc, char *argv[]) {
             }
         }
 #endif
+
+        if (obstacle_detected == 1) {
+            printf("OBSTACLE DETECTEAD\n");
+        }
 
         if (direction == FORWARD) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
