@@ -1,4 +1,5 @@
 #include "gpio.h"
+#include "ipc.h"
 #include "motor.h"
 #include "motor_encoder.h"
 #include "obstacle.h"
@@ -107,12 +108,14 @@ int main(int argc, char *argv[]) {
     }
 
 #if ALLOW_MAN_CTRL
-    printf("Use WASD to control, Q/E to strafe, X to stop. CTRL+C to exit.\n");
+    printf("Use W-forward S-backward, Q/E to strafe, X to stop. CTRL+C to "
+           "exit.\n");
     set_conio_terminal_mode();
 #endif
 
-    // WOOOOO LETS PUT THIS IN ipc.h
-    int direction = -1;
+    // shared mem object for omniscient
+    Shared shared = {.ver = 0, .direction = -1, .motor_power = {0, 0, 0}};
+    int shared_fd = create_shared(&shared);
 
     // lets handle threads here
     pthread_t threads[1];
@@ -136,10 +139,10 @@ int main(int argc, char *argv[]) {
             char ch = getch();
             switch (ch) {
             case 'w':
-                direction = FORWARD;
+                shared.direction = FORWARD;
                 break;
             case 's':
-                direction = BACKWARD;
+                shared.direction = BACKWARD;
                 break;
             case 'e':
                 direction = ROTATE_LEFT;
@@ -148,7 +151,7 @@ int main(int argc, char *argv[]) {
                 direction = ROTATE_RIGHT;
                 break;
             case 'x':
-                direction = -1;
+                shared.direction = -1;
                 stop_motor(MOTORA);
                 stop_motor(MOTORB);
                 stop_motor(MOTORC);
@@ -182,6 +185,11 @@ int main(int argc, char *argv[]) {
             run_motor(MOTORC, MAX_SPEED, FORWARD);
         }
 
+        // dont handle failure for now
+        // just continue and have the func
+        // fprintf
+        update_shared(shared_fd, &shared);
+
         usleep(RATE);
     }
 
@@ -208,6 +216,11 @@ int main(int argc, char *argv[]) {
 
     if (terminate_gpio() != 0) {
         fprintf(stderr, "error: failed to terminate io\n");
+        return EXIT_FAILURE;
+    }
+
+    if (terminate_shared(shared_fd) < 0) {
+        fprintf(stderr, "error: failed to terminate shared mem\n");
         return EXIT_FAILURE;
     }
 
