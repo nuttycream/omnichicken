@@ -88,6 +88,8 @@ int run_motor(int motor, int speed, int direction) {
         }
     }
 
+    terminate_i2c();
+
     return 0;
 }
 
@@ -115,6 +117,8 @@ int stop_motor(int motor) {
     } else if (motor == 1) {
         PCA9685_SetPwmDutyCycle(PWMB, 0);
     }
+
+    terminate_i2c();
 
     return 0;
 }

@@ -33,6 +33,7 @@
           gdb
           bear
           fritzing
+          rpi-imager
         ];
 
         nativeBuildInputs = [

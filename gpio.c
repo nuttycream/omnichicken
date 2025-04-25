@@ -320,7 +320,7 @@ int setup_i2c(int address) {
         return -1;
     }
 
-    printf("setting up i2c with addr 0x%x\n", address);
+    //printf("setting up i2c with addr 0x%x\n", address);
     if (I2C_setSlaveAddress(address) < 0) {
         printf("error: failed to init i2c dev\n");
         return -1;

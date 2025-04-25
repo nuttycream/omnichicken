@@ -2,9 +2,12 @@
 #include "ipc.h"
 #include "motor.h"
 #include "motor_encoder.h"
+#include "obstacle.h"
 #include "pigpio.h"
+#include "sig.h"
 
 #include <fcntl.h>
+#include <pthread.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,8 +24,8 @@
 #define PWM_FREQ 100
 #define FORWARD 0
 #define BACKWARD 1
-#define STRAFE_LEFT 2
-#define STRAFE_RIGHT 3
+#define ROTATE_LEFT 2
+#define ROTATE_RIGHT 3
 
 #define MAX_SPEED 100
 #define MIN_SPEED 0
@@ -45,7 +48,7 @@ void set_conio_terminal_mode() {
     struct termios new_termios;
     tcgetattr(0, &orig_termios);
     new_termios = orig_termios;
-    new_termios.c_lflag &= ~(ICANON | ECHO);
+    new_termios.c_lflag &= ~(ICANON | ECHO_PIN);
     tcsetattr(0, TCSANOW, &new_termios);
     atexit(reset_terminal_mode);
 }
@@ -68,19 +71,7 @@ int getch() {
 }
 #endif
 
-static volatile sig_atomic_t keep_running = 1;
-
-static void sig_handler(int _) {
-    (void)_;
-    keep_running = 0;
-}
-
 int main(int argc, char *argv[]) {
-
-    if (signal(SIGINT, sig_handler) == SIG_ERR) {
-        fprintf(stderr, "gpio initialization failed.\n");
-        return EXIT_FAILURE;
-    }
 
     if (detect_peripheral_base() < 0) {
         fprintf(stderr, "error: somehow couldn't detect gpio addr\n");
@@ -102,6 +93,13 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    if (setup_obstacle() < 0) {
+        fprintf(stderr, "error: failed to init obstacle sensors\n");
+        return EXIT_FAILURE;
+    }
+
+    setup_sig_handle();
+
     int ret = init_motor_encoder_chip(SPI0_CE0);
     ret += init_motor_encoder_chip(SPI0_CE1);
     if (ret != 0) {
@@ -119,6 +117,21 @@ int main(int argc, char *argv[]) {
     Shared shared = {.ver = 0, .direction = -1, .motor_power = {0, 0, 0}};
     int shared_fd = create_shared(&shared);
 
+    // lets handle threads here
+    pthread_t threads[1];
+
+    for (int i = 0; i < 1; i++) {
+        int res = pthread_create(&threads[i], NULL, detect_obstacle, NULL);
+        if (res != 0) {
+            fprintf(stderr, "error: failed to create thread\n");
+            // TODO: more terminations here
+            terminate_gpio();
+            terminate_i2c();
+            cleanup_motor();
+            return EXIT_FAILURE;
+        }
+    }
+
     while (keep_running) {
 
 #if ALLOW_MAN_CTRL
@@ -132,10 +145,10 @@ int main(int argc, char *argv[]) {
                 shared.direction = BACKWARD;
                 break;
             case 'e':
-                shared.direction = STRAFE_LEFT;
+                direction = ROTATE_LEFT;
                 break;
             case 'q':
-                shared.direction = STRAFE_RIGHT;
+                direction = ROTATE_RIGHT;
                 break;
             case 'x':
                 shared.direction = -1;
@@ -147,43 +160,29 @@ int main(int argc, char *argv[]) {
         }
 #endif
 
-        if (shared.direction == FORWARD) {
-            run_motor(MOTORA, 100, FORWARD);
-            run_motor(MOTORB, 100, FORWARD);
-            run_motor(MOTORC, 100, FORWARD);
+        if (obstacle_detected == 1) {
+            stop_motor(MOTORA);
+            stop_motor(MOTORB);
+            stop_motor(MOTORC);
+            continue;
+        }
 
-            // LOL
-            shared.motor_power[0] = 100;
-            shared.motor_power[1] = 100;
-            shared.motor_power[2] = 100;
-        } else if (shared.direction == BACKWARD) {
-            run_motor(MOTORA, 100, BACKWARD);
-            run_motor(MOTORB, 100, BACKWARD);
-            run_motor(MOTORC, 100, BACKWARD);
-
-            shared.motor_power[0] = -100;
-            shared.motor_power[1] = -100;
-            shared.motor_power[2] = -100;
-        } else if (shared.direction == STRAFE_LEFT) {
-            run_motor(MOTORA, 100, BACKWARD);
-            run_motor(MOTORB, 100, FORWARD);
-            run_motor(MOTORC, 100, BACKWARD);
-
-            shared.motor_power[0] = -100;
-            shared.motor_power[1] = 100;
-            shared.motor_power[2] = -100;
-        } else if (shared.direction == STRAFE_RIGHT) {
-            run_motor(MOTORA, 100, FORWARD);
-            run_motor(MOTORB, 100, BACKWARD);
-            run_motor(MOTORC, 100, FORWARD);
-
-            shared.motor_power[0] = 100;
-            shared.motor_power[1] = -100;
-            shared.motor_power[2] = 100;
-        } else {
-            shared.motor_power[0] = 0;
-            shared.motor_power[1] = 0;
-            shared.motor_power[2] = 0;
+        if (direction == FORWARD) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
+        } else if (direction == BACKWARD) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+        } else if (direction == ROTATE_LEFT) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+        } else if (direction == ROTATE_RIGHT) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
         }
 
         // dont handle failure for now
@@ -205,6 +204,10 @@ int main(int argc, char *argv[]) {
     bbSPIClose(SPI0_CE1);
 
     gpioTerminate();
+
+    for (int i = 0; i < 1; i++) {
+        pthread_join(threads[i], NULL);
+    }
 
     if (cleanup_motor() != 0) {
         fprintf(stderr, "error: failed to cleanup motor\n");
