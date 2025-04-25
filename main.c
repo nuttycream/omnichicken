@@ -8,7 +8,6 @@
 
 #include <fcntl.h>
 #include <pthread.h>
-#include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/select.h>
@@ -145,16 +144,21 @@ int main(int argc, char *argv[]) {
                 shared.direction = BACKWARD;
                 break;
             case 'e':
-                direction = ROTATE_LEFT;
+                shared.direction = ROTATE_LEFT;
                 break;
             case 'q':
-                direction = ROTATE_RIGHT;
+                shared.direction = ROTATE_RIGHT;
                 break;
             case 'x':
                 shared.direction = -1;
                 stop_motor(MOTORA);
                 stop_motor(MOTORB);
                 stop_motor(MOTORC);
+
+                shared.motor_power[0] = 0;
+                shared.motor_power[1] = 0;
+                shared.motor_power[2] = 0;
+
                 continue;
             }
         }
@@ -164,25 +168,47 @@ int main(int argc, char *argv[]) {
             stop_motor(MOTORA);
             stop_motor(MOTORB);
             stop_motor(MOTORC);
+
+            shared.motor_power[0] = 0;
+            shared.motor_power[1] = 0;
+            shared.motor_power[2] = 0;
+
             continue;
         }
 
-        if (direction == FORWARD) {
+        if (shared.direction == FORWARD) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             run_motor(MOTORC, MAX_SPEED, FORWARD);
-        } else if (direction == BACKWARD) {
+
+            // LOL
+            shared.motor_power[0] = 100;
+            shared.motor_power[1] = 100;
+            shared.motor_power[2] = 100;
+        } else if (shared.direction == BACKWARD) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == ROTATE_LEFT) {
+
+            shared.motor_power[0] = -100;
+            shared.motor_power[1] = -100;
+            shared.motor_power[2] = -100;
+        } else if (shared.direction == ROTATE_LEFT) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (direction == ROTATE_RIGHT) {
+
+            shared.motor_power[0] = -100;
+            shared.motor_power[1] = 100;
+            shared.motor_power[2] = -100;
+        } else if (shared.direction == ROTATE_RIGHT) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
             run_motor(MOTORC, MAX_SPEED, FORWARD);
+
+            shared.motor_power[0] = 100;
+            shared.motor_power[1] = -100;
+            shared.motor_power[2] = 100;
         }
 
         // dont handle failure for now
