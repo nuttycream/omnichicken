@@ -169,11 +169,15 @@ int main(int argc, char *argv[]) {
             stop_motor(MOTORB);
             stop_motor(MOTORC);
 
+            shared.obstacle = 1;
+
             shared.motor_power[0] = 0;
             shared.motor_power[1] = 0;
             shared.motor_power[2] = 0;
 
             continue;
+        } else {
+            shared.obstacle = 0;
         }
 
         if (shared.direction == FORWARD) {
