@@ -1,3 +1,8 @@
+
+// extracted from main.c
+// so we can pass this
+// around whereever
+
 #ifndef CONSTANTS_H_
 #define CONSTANTS_H_
 
