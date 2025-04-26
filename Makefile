@@ -19,7 +19,7 @@ LIBS = -l pthread -lpigpio -lm
 DEPS = 
 ARCH = $(shell uname -m)
 
-ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o pca.o obstacle.o sig.o ipc.o
+ADDOBJ = gpio.o rgb.o i2c.o motor.o motor_encoder.o pca.o obstacle.o sig.o ipc.o term.o
 
 OBJ = $(ROOTNAME).o $(ADDOBJ)
 
@@ -42,5 +42,5 @@ vrun: $(ROOTNAME)
 	valgrind --leak-check=full --track-origins=yes ./$(ROOTNAME) $(RUNOPTIONS) 
 
 deploy:
-	rsync -avz ./ $(REMOTE_HOST):$(REMOTE_DIR)
+	rsync -avz --exclude='.git/' ./ $(REMOTE_HOST):$(REMOTE_DIR)
 
