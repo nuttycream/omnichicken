@@ -32,54 +32,18 @@ void *gpio_map;
 // I/O access
 volatile unsigned *gpio;
 
-unsigned int current_peri_base = 0;
-
-int detect_peripheral_base() {
-    FILE *fd;
-    char buf[256];
-    unsigned int gpio_base = 0, gpio_top = 0;
-
-    // essentially cat /proc/iomem | grep gpio
-    if ((fd = fopen("/proc/iomem", "r")) != NULL) {
-        while (!feof(fd)) {
-            fgets(buf, sizeof(buf), fd);
-
-            if (strstr(buf, "gpio@") != NULL) {
-                sscanf(buf, "%x-%x", &gpio_base, &gpio_top);
-                if (gpio_base != 0) {
-                    current_peri_base = gpio_base - 0x200000;
-                    printf("found peripheral base: 0x%08x at GPIO at "
-                           "0x%08x\n",
-                           current_peri_base, gpio_base);
-                    break;
-                }
-            }
-        }
-        fclose(fd);
-    }
-
-    // honestly shouldn't happen but if it does should use a known
-    // address or just return -1?
-    printf("current peri base: 0x%x\n", current_peri_base);
-    if (current_peri_base == 0) {
-        current_peri_base = BCM2710_PERI_BASE;
-        return -1;
-    }
-
-    return current_peri_base;
-}
-
 // Set up a memory regions to access GPIO
 int setup_gpio() {
-    printf("gpio: setting up with address 0x%x\n", current_peri_base);
 
     /* open /dev/mem */
-    if ((mem_fd = open("/dev/mem", O_RDWR | O_SYNC)) < 0) {
-        printf("error: can't open /dev/mem \n");
+    if ((mem_fd = open("/dev/gpiomem", O_RDWR | O_SYNC)) < 0) {
+        printf("error: can't open /dev/gpiomem \n");
         return -1;
     }
 
-    unsigned int gpio_base = current_peri_base + GPIO_HW_OFFSET;
+    // 0 now since
+    // we're using /dev/gpiomem
+    unsigned int gpio_base = 0;
 
     /* mmap GPIO */
     gpio_map = mmap(
@@ -117,48 +81,6 @@ int terminate_gpio() {
         }
     }
     return 0;
-}
-
-// Switch between BCM2710 & BCM2708 addresses
-// 0 - bcm2708 = 0x20000000
-// 1 - bcm2709 = 0x3f000000
-// 2 - bcm2710 = 0x3f000000
-// 3 - bcm2711 = 0xfe000000
-int switch_hardware_address(int option) {
-
-    if (option < 0 || option > 3) {
-        printf("error: option must be 0-3\n");
-        return -1;
-    }
-
-    if (gpio_map != NULL) {
-        printf("found a memory map, terminating before switching...\n");
-        if (terminate_gpio() != 0) {
-            printf("error: failed to terminate gpio when switching hardware\n");
-            return -1;
-        }
-    }
-
-    if (option == 0) {
-        printf("switching to bcm2708 0x%x\n", BCM2708_PERI_BASE);
-        current_peri_base = BCM2708_PERI_BASE;
-    } else if (option == 1) {
-        printf("switching to bcm2709 0x%x\n", BCM2709_PERI_BASE);
-        current_peri_base = BCM2709_PERI_BASE;
-    } else if (option == 2) {
-        printf("switching to bcm2710 0x%x\n", BCM2710_PERI_BASE);
-        current_peri_base = BCM2710_PERI_BASE;
-    } else if (option == 3) {
-        printf("switching to bcm2711 0x%x\n", BCM2711_PERI_BASE);
-        current_peri_base = BCM2711_PERI_BASE;
-    }
-
-    if (gpio == NULL) {
-        return 0;
-    }
-
-    printf("remapping gpio with new addy\n");
-    return setup_gpio();
 }
 
 int validate_gpio_pin(int pin) {
