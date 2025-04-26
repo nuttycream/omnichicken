@@ -23,12 +23,15 @@
 #include <unistd.h>
 
 // Addresses for BCM and GPIO
+// DEPRECATED since we can use
+// /dev/gpiomem
+// but ill keep it just in case
 #define BCM2708_PERI_BASE 0x20000000
 #define BCM2709_PERI_BASE 0x3f000000
 #define BCM2710_PERI_BASE 0x3f000000
 #define BCM2711_PERI_BASE 0xfe000000
-#define GPIO_HW_OFFSET 0x200000
-extern unsigned int current_peri_base;
+//#define GPIO_HW_OFFSET 0x200000
+//extern unsigned int current_peri_base;
 
 // I2C device settings for the sensor
 //#define I2C_ADDR 0x29
@@ -51,21 +54,9 @@ extern unsigned int current_peri_base;
 // I/O access
 extern volatile unsigned *gpio;
 
-// Helper func to detect base peripheral address
-// it would return the current_peri_base otherwise
-// -1, we don't need to really use its return value
-extern int detect_peripheral_base();
-
 // Set up a memory regions to access GPIO
 extern int setup_gpio();
 extern int terminate_gpio();
-
-// Switch between BCM2710 & BCM2708 addresses
-// 0 - bcm2708 = 0x20000000
-// 1 - bcm2709 = 0x3f000000
-// 2 - bcm2710 = 0x3f000000
-// 3 - bcm2711 = 0xfe000000
-extern int switch_hardware_address(int option);
 
 // validate gpio pin between 0 - 27
 extern int validate_gpio_pin(int pin);
