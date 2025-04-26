@@ -82,7 +82,7 @@ int main(int argc, char *argv[]) {
 
     // ----- MANUAL CONTROL SHOULD BE LAST THREAD
 #if ALLOW_MAN_CTRL
-    if (pthread_create(&threads[THREAD_CNT - 1], NULL, listen_input, NULL) !=
+    if (pthread_create(&threads[THREAD_CNT - 1], NULL, listen_input, &shared) !=
         0) {
         fprintf(stderr, "error: failed to create manual ctrl thread\n");
         cleanup_everything();
