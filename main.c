@@ -1,6 +1,7 @@
 #include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
+#include "line.h"
 #include "motor.h"
 #include "motor_encoder.h"
 #include "obstacle.h"
@@ -16,8 +17,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
-
-#define THREAD_CNT 2
 
 int shared_fd = -1;
 
@@ -49,8 +48,15 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    if (setup_line_sensors() < 0) {
+        fprintf(stderr, "error: failed to init line sensors\n");
+        return EXIT_FAILURE;
+    }
+
     setup_sig_handle();
 
+    // this takes time to spool up
+    // so we can setup sighandle before
     int ret = init_motor_encoder_chip(SPI0_CE0);
     ret += init_motor_encoder_chip(SPI0_CE1);
     if (ret != 0) {
@@ -76,6 +82,13 @@ int main(int argc, char *argv[]) {
     // ----- Obstacle Detection
     if (pthread_create(&threads[0], NULL, detect_obstacle, NULL) != 0) {
         fprintf(stderr, "error: failed to create obstacle detection thread\n");
+        cleanup_everything();
+        return EXIT_FAILURE;
+    }
+
+    // ------ Line Detection
+    if (pthread_create(&threads[1], NULL, follow_line, NULL) != 0) {
+        fprintf(stderr, "error: failed to create line detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
     }
