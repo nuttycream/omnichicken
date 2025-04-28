@@ -24,6 +24,9 @@
 // 100ms default
 #define RATE 100000
 
+// for multithreading in main.c
+#define THREAD_CNT 3
+
 // preprocessor to allow for
 // wasd controls
 #define ALLOW_MAN_CTRL 1
