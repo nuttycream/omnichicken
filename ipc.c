@@ -12,7 +12,7 @@
 // https://chmod-calculator.com/
 
 int create_shared(Shared *shared) {
-    int fd = shm_open(MEM_NAME, O_CREAT | O_RDWR, 0644);
+    int fd = shm_open(MEM_NAME, O_CREAT | O_RDWR, 0666);
     if (fd < 0) {
         fprintf(stderr, "error: failed to shmmmopen\n");
         return -1;
