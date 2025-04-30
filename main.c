@@ -87,7 +87,7 @@ int main(int argc, char *argv[]) {
     }
 
     // ------ Line Detection
-    if (pthread_create(&threads[1], NULL, follow_line, NULL) != 0) {
+    if (pthread_create(&threads[1], NULL, detect_line, NULL) != 0) {
         fprintf(stderr, "error: failed to create line detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
@@ -106,9 +106,9 @@ int main(int argc, char *argv[]) {
     while (keep_running) {
 
         if (obstacle_detected == 1) {
-            stop_motor(MOTORA);
-            stop_motor(MOTORB);
-            stop_motor(MOTORC);
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
             shared.obstacle = 1;
 
@@ -124,20 +124,20 @@ int main(int argc, char *argv[]) {
         if (shared.direction == FORWARD) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, FORWARD);
+            stop_motor(MOTORC);
 
             // LOL
             shared.motor_power[0] = 100;
             shared.motor_power[1] = 100;
-            shared.motor_power[2] = 100;
+            shared.motor_power[2] = 0;
         } else if (shared.direction == BACKWARD) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+            stop_motor(MOTORC);
 
             shared.motor_power[0] = -100;
             shared.motor_power[1] = -100;
-            shared.motor_power[2] = -100;
+            shared.motor_power[2] = 0;
         } else if (shared.direction == ROTATE_LEFT) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
@@ -155,6 +155,22 @@ int main(int argc, char *argv[]) {
             shared.motor_power[1] = -100;
             shared.motor_power[2] = 100;
         }
+
+        /*
+        if (left_side == 1 && right_side == 0) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+        } else if (right_side == 1 && left_side == 0) {
+            run_motor(MOTORA, 0, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
+        } else if (right_side == 0 && left_side == 0) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            stop_motor(MOTORC);
+        }
+        */
 
         // dont handle failure for now
         // just continue and have the func
