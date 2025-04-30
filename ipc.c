@@ -12,7 +12,7 @@
 // https://chmod-calculator.com/
 
 int create_shared(Shared *shared) {
-    int fd = shm_open(MEM_NAME, O_CREAT | O_RDWR, 0666);
+    int fd = shm_open(MEM_NAME, O_CREAT | O_RDWR, 0644);
     if (fd < 0) {
         fprintf(stderr, "error: failed to shmmmopen\n");
         return -1;
@@ -39,7 +39,7 @@ int create_shared(Shared *shared) {
 int update_shared(int fd, Shared *shared) {
     void *mem = mmap(NULL, MEM_SIZE, PROT_READ | PROT_WRITE, MAP_SHARED, fd, 0);
     if (mem == MAP_FAILED) {
-        fprintf(stderr, "error: munmap shared\n");
+        fprintf(stderr, "error: mmap failed\n");
         return -1;
     }
 
@@ -48,7 +48,7 @@ int update_shared(int fd, Shared *shared) {
     memcpy(mem, shared, MEM_SIZE);
 
     if (munmap(mem, MEM_SIZE) != 0) {
-        fprintf(stderr, "error: munmap shared\n");
+        fprintf(stderr, "error: munmap failed\n");
         return -1;
     }
 

@@ -73,7 +73,14 @@ int main(int argc, char *argv[]) {
 #endif
 
     // shared mem object for omniscient
-    Shared shared = {.ver = 0, .direction = -1, .motor_power = {0, 0, 0}};
+    Shared shared = {.ver = 0,
+                     .direction = -1,
+                     .motor_power = {0, 0, 0},
+                     .obstacle = -1,
+                     .go_left = -1,
+                     .go_right = -1,
+                     .sensors = {0, 0, 0, 0}};
+
     shared_fd = create_shared(&shared);
 
     // ----- THREADS
@@ -94,14 +101,13 @@ int main(int argc, char *argv[]) {
     }
 
     // ----- MANUAL CONTROL SHOULD BE LAST THREAD
-#if ALLOW_MAN_CTRL
+    // NOTE: while we can always keep this on
     if (pthread_create(&threads[THREAD_CNT - 1], NULL, listen_input, &shared) !=
         0) {
         fprintf(stderr, "error: failed to create manual ctrl thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
     }
-#endif
 
     while (keep_running) {
 
