@@ -13,6 +13,11 @@ int timeout_amt = 0;
 
 int setup_obstacle() {
 
+    if (gpio == NULL) {
+        fprintf(stderr, "error gpio not setup");
+        return -1;
+    }
+
     if (set_gpio_inp(ECHO_PIN) < 0) {
         return -1;
     }

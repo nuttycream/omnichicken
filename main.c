@@ -121,23 +121,24 @@ int main(int argc, char *argv[]) {
             shared.obstacle = 0;
         }
 
+        /*
         if (shared.direction == FORWARD) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            stop_motor(MOTORC);
+            run_motor(MOTORA, MIN_SPEED, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MIN_SPEED, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MINMAX_SPEED, FORWARD);
 
             // LOL
             shared.motor_power[0] = 100;
             shared.motor_power[1] = 100;
-            shared.motor_power[2] = 0;
+            shared.motor_power[2] = 100;
         } else if (shared.direction == BACKWARD) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            stop_motor(MOTORC);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
             shared.motor_power[0] = -100;
             shared.motor_power[1] = -100;
-            shared.motor_power[2] = 0;
+            shared.motor_power[2] = -100;
         } else if (shared.direction == ROTATE_LEFT) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
@@ -155,22 +156,26 @@ int main(int argc, char *argv[]) {
             shared.motor_power[1] = -100;
             shared.motor_power[2] = 100;
         }
+        */
 
-        /*
-        if (left_side == 1 && right_side == 0) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
+        // handle CORRECTING FOR LOST LINE ON LEFT
+        if (go_left == 1 && go_right == 0) {
+            stop_motor(MOTORA);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        } else if (right_side == 1 && left_side == 0) {
-            run_motor(MOTORA, 0, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+        }
+        // handle correcting FOR LOST LINE
+        else if (go_right == 1 && go_left == 0) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            stop_motor(MOTORB);
             run_motor(MOTORC, MAX_SPEED, FORWARD);
-        } else if (right_side == 0 && left_side == 0) {
+        }
+        // otherwise go forward
+        else if (go_right == 0 && go_left == 0) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             stop_motor(MOTORC);
         }
-        */
 
         // dont handle failure for now
         // just continue and have the func

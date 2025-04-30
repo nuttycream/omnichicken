@@ -6,7 +6,7 @@
 #define TRIG_PIN 18
 #define ECHO_PIN 23
 
-#define SAFE_DISTANCE_CM 30
+#define SAFE_DISTANCE_CM 15
 
 #define TRIGGER_RATE 10
 

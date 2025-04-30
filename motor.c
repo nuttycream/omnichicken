@@ -1,6 +1,8 @@
 #include "motor.h"
 #include "gpio.h"
 #include "pca.h"
+#include "sig.h"
+#include "unistd.h"
 
 #include <stdio.h>
 
@@ -89,6 +91,40 @@ int run_motor(int motor, int speed, int direction) {
     }
 
     terminate_i2c();
+
+    return 0;
+}
+
+int transition_motor_speed(int motor, int old_speed, int new_speed,
+                           int old_direction, int new_direction) {
+
+    int transition_rate_in_ms = 100;
+    int u_to_ms = transition_rate_in_ms * 1000;
+
+    // if the old direction is the same as old direction but the newspeed
+    // is different
+    // example:
+    // 50 -> 100
+    int speed = old_speed;
+    if (old_direction == new_direction && speed != new_speed) {
+        while (speed < new_speed) {
+            run_motor(motor, speed, new_direction);
+            speed++;
+            usleep(u_to_ms);
+        }
+    }
+    // if the new direction is the direct opposite
+    // of old direction but the speed is the same
+    // example:
+    // -100 -> 100
+    else if (old_direction != new_direction && speed == new_speed) {
+
+        while (speed < new_speed) {
+            run_motor(motor, speed, new_direction);
+            speed++;
+            usleep(u_to_ms);
+        }
+    }
 
     return 0;
 }

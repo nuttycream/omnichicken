@@ -30,6 +30,12 @@ int init_motor_hat(uint16_t frequency);
 // speed is in percentage
 int run_motor(int motor, int speed, int direction);
 
+// transition motor between two speeds
+// smoothly rather than abruptly switching between
+// them
+int transition_motor_speed(int motor, int old_speed, int new_speed,
+                           int old_direction, int new_direction);
+
 // stop motor
 // motor can be:
 //  -> 0: MA
