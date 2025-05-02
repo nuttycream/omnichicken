@@ -3,6 +3,7 @@
 #include "ipc.h"
 #include "sig.h"
 
+#include <stdio.h>
 #include <stdlib.h>
 #include <sys/select.h>
 #include <sys/time.h>
@@ -11,6 +12,7 @@
 #include <unistd.h>
 
 static struct termios orig_termios;
+volatile int allow_man_ctrl = 0;
 
 void *listen_input(void *args) {
     Shared *shared = args;
@@ -18,25 +20,40 @@ void *listen_input(void *args) {
     while (keep_running) {
         if (kbhit()) {
             char ch = getch();
-            switch (ch) {
-            case 'w':
-                shared->direction = FORWARD;
-                break;
-            case 's':
-                shared->direction = BACKWARD;
-                break;
-            case 'e':
-                shared->direction = ROTATE_LEFT;
-                break;
-            case 'q':
-                shared->direction = ROTATE_RIGHT;
-                break;
-            case 'x':
+
+            if (ch == 'r' || ch == 'R') {
+                allow_man_ctrl = !allow_man_ctrl;
                 shared->direction = -1;
                 shared->motor_power[0] = 0;
                 shared->motor_power[1] = 0;
                 shared->motor_power[2] = 0;
-                break;
+
+                printf("Switched to %s mode\n",
+                       allow_man_ctrl ? "manual" : "auto");
+                continue;
+            }
+
+            if (allow_man_ctrl) {
+                switch (ch) {
+                case 'w':
+                    shared->direction = FORWARD;
+                    break;
+                case 's':
+                    shared->direction = BACKWARD;
+                    break;
+                case 'e':
+                    shared->direction = ROTATE_LEFT;
+                    break;
+                case 'q':
+                    shared->direction = ROTATE_RIGHT;
+                    break;
+                case 'x':
+                    shared->direction = -1;
+                    shared->motor_power[0] = 0;
+                    shared->motor_power[1] = 0;
+                    shared->motor_power[2] = 0;
+                    break;
+                }
             }
         }
 

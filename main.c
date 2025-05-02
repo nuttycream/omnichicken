@@ -7,10 +7,7 @@
 #include "obstacle.h"
 #include "pigpio.h"
 #include "sig.h"
-
-#if ALLOW_MAN_CTRL
 #include "term.h"
-#endif
 
 #include <fcntl.h>
 #include <pthread.h>
@@ -73,13 +70,8 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-#if ALLOW_MAN_CTRL
-    printf("Use W-forward S-backward\n "
-           "Q/E to rotate, X to stop.\n"
-           "CTRL+C to exit.\n");
-
+    printf("Setting up termios\n");
     set_conio_terminal_mode();
-#endif
 
     // shared mem object for omniscient
     Shared shared = {.ver = 0,
@@ -121,78 +113,95 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    printf("\n");
+    printf("================================\n");
+    printf("To toggle manual ctrl press 'R'\n");
+    printf("================================\n");
+    printf("\n");
+
     while (keep_running) {
 
-        if (obstacle_detected == 1) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+        if (allow_man_ctrl) {
+            if (shared.direction == FORWARD) {
+                run_motor(MOTORA, MAX_SPEED, FORWARD);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                run_motor(MOTORC, MAX_SPEED, FORWARD);
 
-            shared.obstacle = 1;
+                // LOL
+                shared.motor_power[0] = 100;
+                shared.motor_power[1] = 100;
+                shared.motor_power[2] = 100;
+            } else if (shared.direction == BACKWARD) {
+                run_motor(MOTORA, MAX_SPEED, BACKWARD);
+                run_motor(MOTORB, MAX_SPEED, BACKWARD);
+                run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-            shared.motor_power[0] = 0;
-            shared.motor_power[1] = 0;
-            shared.motor_power[2] = 0;
+                shared.motor_power[0] = -100;
+                shared.motor_power[1] = -100;
+                shared.motor_power[2] = -100;
+            } else if (shared.direction == ROTATE_LEFT) {
+                run_motor(MOTORA, MAX_SPEED, BACKWARD);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-            continue;
+                shared.motor_power[0] = -100;
+                shared.motor_power[1] = 100;
+                shared.motor_power[2] = -100;
+            } else if (shared.direction == ROTATE_RIGHT) {
+                run_motor(MOTORA, MAX_SPEED, FORWARD);
+                run_motor(MOTORB, MAX_SPEED, BACKWARD);
+                run_motor(MOTORC, MAX_SPEED, FORWARD);
+
+                shared.motor_power[0] = 100;
+                shared.motor_power[1] = -100;
+                shared.motor_power[2] = 100;
+            } else if (shared.direction == -1) {
+                stop_motor(MOTORA);
+                stop_motor(MOTORB);
+                stop_motor(MOTORC);
+
+                shared.motor_power[0] = 0;
+                shared.motor_power[1] = 0;
+                shared.motor_power[2] = 0;
+            }
+
         } else {
-            shared.obstacle = 0;
-        }
 
-        /*
-        if (shared.direction == FORWARD) {
-            run_motor(MOTORA, MIN_SPEED, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MIN_SPEED, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MINMAX_SPEED, FORWARD);
+            // rotate for now until no obstacle detected
+            if (obstacle_detected == 1) {
+                run_motor(MOTORA, MAX_SPEED, BACKWARD);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-            // LOL
-            shared.motor_power[0] = 100;
-            shared.motor_power[1] = 100;
-            shared.motor_power[2] = 100;
-        } else if (shared.direction == BACKWARD) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+                shared.obstacle = 1;
 
-            shared.motor_power[0] = -100;
-            shared.motor_power[1] = -100;
-            shared.motor_power[2] = -100;
-        } else if (shared.direction == ROTATE_LEFT) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+                shared.motor_power[0] = 0;
+                shared.motor_power[1] = 0;
+                shared.motor_power[2] = 0;
 
-            shared.motor_power[0] = -100;
-            shared.motor_power[1] = 100;
-            shared.motor_power[2] = -100;
-        } else if (shared.direction == ROTATE_RIGHT) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, BACKWARD);
-            run_motor(MOTORC, MAX_SPEED, FORWARD);
+                continue;
+            } else {
+                shared.obstacle = 0;
+            }
 
-            shared.motor_power[0] = 100;
-            shared.motor_power[1] = -100;
-            shared.motor_power[2] = 100;
-        }
-        */
-
-        // handle CORRECTING FOR LOST LINE ON LEFT
-        if (go_left == 1 && go_right == 0) {
-            stop_motor(MOTORA);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
-        }
-        // handle correcting FOR LOST LINE
-        else if (go_right == 1 && go_left == 0) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            stop_motor(MOTORB);
-            run_motor(MOTORC, MAX_SPEED, FORWARD);
-        }
-        // otherwise go forward
-        else if (go_right == 0 && go_left == 0) {
-            run_motor(MOTORA, MAX_SPEED, FORWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            stop_motor(MOTORC);
+            // handle CORRECTING FOR LOST LINE ON LEFT
+            if (go_left == 1 && go_right == 0) {
+                stop_motor(MOTORA);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                run_motor(MOTORC, MAX_SPEED, BACKWARD);
+            }
+            // handle correcting FOR LOST LINE
+            else if (go_right == 1 && go_left == 0) {
+                run_motor(MOTORA, MAX_SPEED, FORWARD);
+                stop_motor(MOTORB);
+                run_motor(MOTORC, MAX_SPEED, FORWARD);
+            }
+            // otherwise go forward
+            else if (go_right == 0 && go_left == 0) {
+                run_motor(MOTORA, MAX_SPEED, FORWARD);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                stop_motor(MOTORC);
+            }
         }
 
         // dont handle failure for now
