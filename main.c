@@ -28,36 +28,45 @@ void cleanup_everything();
 
 int main(int argc, char *argv[]) {
 
+    printf("Setting up GPIO DRA\n");
     if (setup_gpio() < 0) {
         fprintf(stderr, "gpio initialization failed.\n");
         return EXIT_FAILURE;
     }
 
+    printf("Setting up pigpio\n");
     if (gpioInitialise() < 0) {
         fprintf(stderr, "pigpio initialization failed.\n");
         return EXIT_FAILURE;
     }
 
+    printf("Setting up motor hat\n");
     if (init_motor_hat(PWM_FREQ) < 0) {
         fprintf(stderr, "motorhats initialization failed.\n");
         return EXIT_FAILURE;
     }
 
+    printf("Setting up obstacle sensor\n");
     if (setup_obstacle() < 0) {
         fprintf(stderr, "error: failed to init obstacle sensors\n");
         return EXIT_FAILURE;
     }
 
+    printf("Setting up line sensors\n");
     if (setup_line_sensors() < 0) {
         fprintf(stderr, "error: failed to init line sensors\n");
         return EXIT_FAILURE;
     }
 
+    printf("Setting up C-c signal handler\n");
     setup_sig_handle();
 
     // this takes time to spool up
     // so we can setup sighandle before
+    printf("Setting up motor encoder: %d\n", SPI0_CE0);
     int ret = init_motor_encoder_chip(SPI0_CE0);
+
+    printf("Setting up motor encoder: %d\n", SPI0_CE1);
     ret += init_motor_encoder_chip(SPI0_CE1);
     if (ret != 0) {
         fprintf(stderr, "err initializing the LS7336R chip.\n");
@@ -87,6 +96,7 @@ int main(int argc, char *argv[]) {
     pthread_t threads[THREAD_CNT];
 
     // ----- Obstacle Detection
+    printf("Creating thread for obstacle detection\n");
     if (pthread_create(&threads[0], NULL, detect_obstacle, NULL) != 0) {
         fprintf(stderr, "error: failed to create obstacle detection thread\n");
         cleanup_everything();
@@ -94,6 +104,7 @@ int main(int argc, char *argv[]) {
     }
 
     // ------ Line Detection
+    printf("Creating thread for line detection\n");
     if (pthread_create(&threads[1], NULL, detect_line, NULL) != 0) {
         fprintf(stderr, "error: failed to create line detection thread\n");
         cleanup_everything();
@@ -102,6 +113,7 @@ int main(int argc, char *argv[]) {
 
     // ----- MANUAL CONTROL SHOULD BE LAST THREAD
     // NOTE: while we can always keep this on
+    printf("Creating thread for manual inputs\n");
     if (pthread_create(&threads[THREAD_CNT - 1], NULL, listen_input, &shared) !=
         0) {
         fprintf(stderr, "error: failed to create manual ctrl thread\n");

@@ -1,13 +1,11 @@
 #include "motor.h"
 #include "gpio.h"
 #include "pca.h"
-#include "sig.h"
 #include "unistd.h"
 
 #include <stdio.h>
 
 int init_motor_hat(uint16_t frequency) {
-    printf("initializing motor hat\n");
 
     // ok it seems i think since we set up
     // each i2c address up individually
@@ -17,9 +15,11 @@ int init_motor_hat(uint16_t frequency) {
     // hopefully this is 'fast' enough
     // but it should be
 
+    printf("Initializing Motor Hat 1\n");
     PCA9685_Init(MOTORHAT_1);
     PCA9685_SetPWMFreq(frequency);
 
+    printf("Initializing Motor Hat 2\n");
     PCA9685_Init(MOTORHAT_2);
     PCA9685_SetPWMFreq(frequency);
 
