@@ -34,6 +34,7 @@
           bear
           fritzing
           rpi-imager
+          act
         ];
 
         nativeBuildInputs = [
