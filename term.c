@@ -33,26 +33,35 @@ void *listen_input(void *args) {
                 continue;
             }
 
+            // switch sensor mode
+            if (ch == 't' || ch == 'T') {
+                shared->sensor_mode = !shared->sensor_mode;
+                printf("Switched to %s mode\n", shared->sensor_mode == 0
+                                                    ? "4 sensor mode"
+                                                    : "5 sensore mode");
+                continue;
+            }
+
             if (allow_man_ctrl) {
                 switch (ch) {
-                case 'w':
-                    shared->direction = FORWARD;
-                    break;
-                case 's':
-                    shared->direction = BACKWARD;
-                    break;
-                case 'e':
-                    shared->direction = ROTATE_LEFT;
-                    break;
-                case 'q':
-                    shared->direction = ROTATE_RIGHT;
-                    break;
-                case 'x':
-                    shared->direction = -1;
-                    shared->motor_power[0] = 0;
-                    shared->motor_power[1] = 0;
-                    shared->motor_power[2] = 0;
-                    break;
+                    case 'w':
+                        shared->direction = FORWARD;
+                        break;
+                    case 's':
+                        shared->direction = BACKWARD;
+                        break;
+                    case 'e':
+                        shared->direction = ROTATE_LEFT;
+                        break;
+                    case 'q':
+                        shared->direction = ROTATE_RIGHT;
+                        break;
+                    case 'x':
+                        shared->direction = -1;
+                        shared->motor_power[0] = 0;
+                        shared->motor_power[1] = 0;
+                        shared->motor_power[2] = 0;
+                        break;
                 }
             }
         }
