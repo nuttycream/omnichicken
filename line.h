@@ -7,7 +7,9 @@
 #define LINE_2 19 // left side center
 #define LINE_3 26 // right side center
 #define LINE_4 6  // right side
-// do we define each gpio sensor here?
+
+// for the optional 5 sensor mode
+#define LINE_5 -1
 
 // for reading from the sensors
 // if we have them all at each 'zone'

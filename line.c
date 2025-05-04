@@ -11,7 +11,8 @@ volatile int go_left;
 volatile int go_right;
 
 // from left -> right
-int sensors[4] = {LINE_1, LINE_2, LINE_3, LINE_4};
+int four_sensors[4] = {LINE_1, LINE_2, LINE_3, LINE_4};
+int five_sensors[5] = {LINE_1, LINE_2, LINE_3, LINE_4, LINE_5};
 
 int setup_line_sensors() {
 
@@ -40,13 +41,10 @@ int setup_line_sensors() {
     return 0;
 }
 
-void mapped_logic_four_sensor_mode() {
-    int pattern = (get_gpio(sensors[0]) << 3) | (get_gpio(sensors[1]) << 2) |
-                  (get_gpio(sensors[2]) << 1) | get_gpio(sensors[3]);
-
-    // reset per
-    go_left = 0;
-    go_right = 0;
+void mapped_logic_mode() {
+    int pattern = (get_gpio(four_sensors[0]) << 3) |
+                  (get_gpio(four_sensors[1]) << 2) |
+                  (get_gpio(four_sensors[2]) << 1) | get_gpio(four_sensors[3]);
 
     // legend
     // 0 -> means no line detected
@@ -112,10 +110,37 @@ void mapped_logic_four_sensor_mode() {
             // i believe, as we do a
             // pivoted turn
         case 0b1111:
-            // all sensors
+            // all four_sensors
             // detect a line
         default:
             break;
+    }
+}
+
+// handle explicitly for 5 sensors
+void weighted_average_mode() {
+
+    int weighted_sum = 0;
+    int total_active = 0;
+    int weights[5] = {-2, -1, 0, 1, 2};
+
+    for (int i = 0; i < 5; i++) {
+        int val = get_gpio(five_sensors[i]);
+        weighted_sum += val * weights[i];
+        total_active += val;
+    }
+
+    int average = total_active == 0 ? 999 : weighted_sum / total_active;
+
+    if (average == 999) {
+        // no line found?
+    } else if (average == 0) {
+        go_left = 0;
+        go_right = 0;
+    } else if (average > 0) {
+        go_right = 1;
+    } else {
+        go_left = 1;
     }
 }
 
@@ -125,9 +150,15 @@ void *detect_line(void *args) {
 
     while (keep_running) {
 
-        // default 4 sensors
+        // reset initially
+        go_left = 0;
+        go_right = 0;
+
+        // default 4 four_sensors
         if (shared->sensor_mode == 0) {
-            mapped_logic_four_sensor_mode();
+            mapped_logic_mode();
+        } else if (shared->sensor_mode == 1) {
+            weighted_average_mode();
         }
     }
 
