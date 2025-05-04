@@ -25,10 +25,19 @@ typedef struct {
     int ver;
     int direction;
     int motor_power[3];
+    // bot can be either
+    // line following: 0
+    // obstacle tracking/avoidance: 1
+    // man control: 2
+    int bot_mode;
+
+    // osbtacle stuff
     int obstacle;
 
+    // line following stuff
     int go_left;
     int go_right;
+    int sensor_mode;
 
     int sensors[4];
 } Shared;
