@@ -74,13 +74,17 @@ int main(int argc, char *argv[]) {
     set_conio_terminal_mode();
 
     // shared mem object for omniscient
-    Shared shared = {.ver = 0,
-                     .direction = -1,
-                     .motor_power = {0, 0, 0},
-                     .obstacle = -1,
-                     .go_left = -1,
-                     .go_right = -1,
-                     .sensors = {0, 0, 0, 0}};
+    Shared shared = {
+        .ver = 0,
+        .direction = -1,
+        .motor_power = {0, 0, 0},
+        .obstacle = -1,
+        .go_left = -1,
+        .go_right = -1,
+        .sensors = {0, 0, 0, 0},
+        .sensor_mode = 0,
+        .bot_mode = 0,
+    };
 
     shared_fd = create_shared(&shared);
 
@@ -97,7 +101,7 @@ int main(int argc, char *argv[]) {
 
     // ------ Line Detection
     printf("Creating thread for line detection\n");
-    if (pthread_create(&threads[1], NULL, detect_line, NULL) != 0) {
+    if (pthread_create(&threads[1], NULL, detect_line, &shared) != 0) {
         fprintf(stderr, "error: failed to create line detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
