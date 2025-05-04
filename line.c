@@ -144,6 +144,25 @@ void weighted_average_mode() {
     }
 }
 
+void two_sensor_mode() {
+    // we only care for the inner sensors here
+    // specifically LINE_2 and LINE_3
+
+    // old line_3
+    if (get_gpio(LINE_2) == 0) {
+        go_left = 1;
+    } else if (get_gpio(LINE_2) == 1) {
+        go_left = 0;
+    }
+
+    // old line_4
+    if (get_gpio(LINE_3) == 0) {
+        go_right = 1;
+    } else if (get_gpio(LINE_3) == 1) {
+        go_right = 0;
+    }
+}
+
 void *detect_line(void *args) {
 
     Shared *shared = args;
@@ -159,6 +178,8 @@ void *detect_line(void *args) {
             mapped_logic_mode();
         } else if (shared->sensor_mode == 1) {
             weighted_average_mode();
+        } else if (shared->sensor_mode == 2) {
+            two_sensor_mode();
         }
     }
 
