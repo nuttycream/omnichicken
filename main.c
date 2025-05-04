@@ -74,6 +74,8 @@ int main(int argc, char *argv[]) {
     set_conio_terminal_mode();
 
     // shared mem object for omniscient
+    // TODO: instead of using volatile ints
+    // lets see if we can pass this around?
     Shared shared = {
         .ver = 0,
         .direction = -1,
@@ -93,7 +95,7 @@ int main(int argc, char *argv[]) {
 
     // ----- Obstacle Detection
     printf("Creating thread for obstacle detection\n");
-    if (pthread_create(&threads[0], NULL, detect_obstacle, NULL) != 0) {
+    if (pthread_create(&threads[0], NULL, detect_obstacle, &shared) != 0) {
         fprintf(stderr, "error: failed to create obstacle detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
@@ -177,15 +179,11 @@ int main(int argc, char *argv[]) {
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
                 run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-                shared.obstacle = 1;
-
                 shared.motor_power[0] = 0;
                 shared.motor_power[1] = 0;
                 shared.motor_power[2] = 0;
 
                 continue;
-            } else {
-                shared.obstacle = 0;
             }
 
             // handle CORRECTING FOR LOST LINE ON LEFT

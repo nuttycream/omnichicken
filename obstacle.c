@@ -1,9 +1,10 @@
 #include "obstacle.h"
 #include "gpio.h"
+#include "ipc.h"
 #include "sig.h"
-#include "unistd.h"
 
 #include <stdio.h>
+#include <unistd.h>
 
 volatile int obstacle_detected = 0;
 
@@ -33,6 +34,8 @@ int setup_obstacle() {
 }
 
 void *detect_obstacle(void *args) {
+
+    Shared *shared = args;
 
     while (keep_running) {
         if (clear_gpio(TRIG_PIN) < 0) {
@@ -93,8 +96,10 @@ void *detect_obstacle(void *args) {
         // SET VOLTATILE POINTER HERE
         if (distance <= SAFE_DISTANCE_CM) {
             obstacle_detected = 1;
+            shared->obstacle = 1;
         } else {
             obstacle_detected = 0;
+            shared->obstacle = 0;
         }
     }
 
