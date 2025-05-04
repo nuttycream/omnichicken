@@ -121,7 +121,8 @@ int main(int argc, char *argv[]) {
 
     printf("\n");
     printf("================================\n");
-    printf("To toggle manual ctrl press 'R'\n");
+    printf("To toggle manual ctrl press 'r/R'\n");
+    printf("To toggle sensor mode press 't/T'\n");
     printf("================================\n");
     printf("\n");
 
