@@ -37,6 +37,10 @@ typedef struct {
     // line following stuff
     int go_left;
     int go_right;
+    // can be either
+    // 0 -> four sensor mapped logic
+    // 1 -> five sensor weighted average
+    // 2 -> two sensor simple mode
     int sensor_mode;
 
     int sensors[4];

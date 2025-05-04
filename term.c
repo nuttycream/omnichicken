@@ -35,10 +35,13 @@ void *listen_input(void *args) {
 
             // switch sensor mode
             if (ch == 't' || ch == 'T') {
-                shared->sensor_mode = !shared->sensor_mode;
-                printf("Switched to %s mode\n", shared->sensor_mode == 0
-                                                    ? "4 sensor mode"
-                                                    : "5 sensore mode");
+                shared->sensor_mode = (shared->sensor_mode + 1) % 3;
+
+                const char *modes[3] = {"4 sensor mapped logic",
+                                        "5 sensor weighted average",
+                                        "2 sensor simple mode"};
+
+                printf("Switched to %s mode\n", modes[shared->sensor_mode]);
                 continue;
             }
 
