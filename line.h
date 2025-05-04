@@ -2,11 +2,11 @@
 #define LINE_H_
 
 #define NUM_LINE_SENSORS 4
-// 6 13 19 26
-#define LINE_1 6  // right side
-#define LINE_4 26 // right side center
-#define LINE_3 19 // left side center
-#define LINE_2 13 // left side
+// from left to right ->
+#define LINE_1 13 // left side
+#define LINE_2 19 // left side center
+#define LINE_3 26 // right side center
+#define LINE_4 6  // right side
 // do we define each gpio sensor here?
 
 // for reading from the sensors
