@@ -41,10 +41,9 @@ int setup_line_sensors() {
     return 0;
 }
 
-void mapped_logic_mode() {
-    int pattern = (get_gpio(four_sensors[0]) << 3) |
-                  (get_gpio(four_sensors[1]) << 2) |
-                  (get_gpio(four_sensors[2]) << 1) | get_gpio(four_sensors[3]);
+void mapped_logic_mode(int four_vals[4]) {
+    int pattern = ((four_vals[0]) << 3) | ((four_sensors[1]) << 2) |
+                  ((four_vals[2]) << 1) | (four_sensors[3]);
 
     // legend
     // 0 -> means no line detected
@@ -173,14 +172,26 @@ void *detect_line(void *args) {
         go_left = 0;
         go_right = 0;
 
+        // helper for storing it in shared
+        // sensors
+        // might refactor who knows
+        int four_vals[4];
+        for (int i = 0; i < 4; i++) {
+            four_vals[i] = get_gpio(four_sensors[i]);
+            shared->sensors[i] = four_vals[i];
+        }
+
         // default 4 four_sensors
         if (shared->sensor_mode == 0) {
-            mapped_logic_mode();
+            mapped_logic_mode(four_vals);
         } else if (shared->sensor_mode == 1) {
             weighted_average_mode();
         } else if (shared->sensor_mode == 2) {
             two_sensor_mode();
         }
+
+        shared->go_left = go_left;
+        shared->go_right = go_right;
     }
 
     return NULL;
