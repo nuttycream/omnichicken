@@ -17,6 +17,7 @@
 * ***********************************************************************/
 #include "rgb.h"
 #include "i2c.h"
+#include "sig.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -34,6 +35,52 @@ const ReferenceColor referenceColors[] = {
     {"Magenta", 255, 0, 255},
 };
 
+void *detect_rgb(void *args) {
+    // detect rgb code here
+    // Main loop
+    // Continuously read sensor data until an interrupt
+    while (keep_running) {
+        return NULL;
+        ColorData color;
+
+        // Reads the color data from sensor
+        if (read_tcs34725_color(&color) != 0) {
+            printf("error: somehow failed to read color\n");
+            continue;
+        }
+
+        // Convert raw RGB values to hexadecimal color code
+        char hex[8];
+        tcs34725_to_hex(&color, hex);
+        // Determine the closest color name based on the reading
+        ColorName color_name = get_color_name(&color);
+
+        // Limit RGB values to 255
+        int r = color.red > 255 ? 255 : color.red;
+        int g = color.green > 255 ? 255 : color.green;
+        int b = color.blue > 255 ? 255 : color.blue;
+
+        // Clear Terminal and displays a block with the sensor color
+        printf("\e[1;1H\e[2J");
+        printf("\033[48;2;%d;%d;%dm", r, g, b);
+        printf(" Color Block ");
+        printf("\033[0m\n");
+
+        // Display color values and matching color info
+        printf("RGB Hex: #%s\n", hex);
+        printf("Detected Color: %s (%.1f%% confidence)\n", color_name.name,
+               color_name.confidence * 100);
+        printf("Raw RGB: R=%d G=%d B=%d\n\n", color.red, color.green,
+               color.blue);
+        fflush(stdout);
+
+        // 50ms delay
+        usleep(50000);
+    }
+
+    return NULL;
+}
+
 // Initializes the TCS34725 RGB Sensor
 int setup_tcs34725() {
     if (I2C_begin("/dev/i2c-1") < 0) {
@@ -46,7 +93,7 @@ int setup_tcs34725() {
         return -1;
     }
 
-	// Power on the sensor
+    // Power on the sensor
     char enable_cmd[2] = {COMMAND_BIT | ENABLE_REG, ENABLE_PON};
     if (I2C_write(enable_cmd, 2) < 0) {
         printf("error: failed to enable power\n");
@@ -54,29 +101,29 @@ int setup_tcs34725() {
     }
 
     usleep(3000);
-	
-	// Enable the RGBC
+
+    // Enable the RGBC
     enable_cmd[1] = ENABLE_PON | ENABLE_AEN;
     if (I2C_write(enable_cmd, 2) < 0) {
         printf("error: failed to enable RGBC\n");
         return -1;
     }
 
-	// Set sensor integration time
+    // Set sensor integration time
     char atime_cmd[2] = {COMMAND_BIT | ATIME_REG, 0x00};
     if (I2C_write(atime_cmd, 2) < 0) {
         printf("error: failed to set integration time\n");
         return -1;
     }
 
-	// Set sensor wait time
+    // Set sensor wait time
     char wtime_cmd[2] = {COMMAND_BIT | WTIME_REG, 0xFF};
     if (I2C_write(wtime_cmd, 2) < 0) {
         printf("error: failed to set wait time\n");
         return -1;
     }
 
-	// Set sensor gain
+    // Set sensor gain
     char control_cmd[2] = {COMMAND_BIT | CONTROL_REG, 0x00};
     if (I2C_write(control_cmd, 2) < 0) {
         printf("error: failed to set gain\n");
@@ -94,7 +141,7 @@ int read_tcs34725_color(ColorData *data) {
         return -1;
     }
 
-	// Combine bytes to form 16-bit values [little-endian]
+    // Combine bytes to form 16-bit values [little-endian]
     data->clear = (buffer[1] << 8) | buffer[0];
     data->red = (buffer[3] << 8) | buffer[2];
     data->green = (buffer[5] << 8) | buffer[4];
@@ -123,7 +170,7 @@ int close_tcs34725() {
     return 0;
 }
 
-// Determines the closest matching color name 
+// Determines the closest matching color name
 // for the sensor data
 ColorName get_color_name(ColorData *data) {
     int r = data->red > 255 ? 255 : data->red;
@@ -132,8 +179,8 @@ ColorName get_color_name(ColorData *data) {
 
     float minDistance = INFINITY;
     const char *closest = "Unknown";
-	
-	// Compare sensor values against each reference color
+
+    // Compare sensor values against each reference color
     for (size_t i = 0; i < sizeof(referenceColors) / sizeof(ReferenceColor);
          i++) {
         float dist = sqrt(pow(r - referenceColors[i].r, 2) +
@@ -146,12 +193,12 @@ ColorName get_color_name(ColorData *data) {
     }
 
     ColorName result;
-	
-	// Copy the closest color name
+
+    // Copy the closest color name
     strncpy(result.name, closest, sizeof(result.name) - 1);
     result.name[sizeof(result.name) - 1] = '\0';
-	
-	// Calculate a confidence value based on the distance
+
+    // Calculate a confidence value based on the distance
     result.confidence = 1.0f - (minDistance / (sqrt(3) * 255));
     if (result.confidence < 0)
         result.confidence = 0;

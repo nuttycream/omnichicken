@@ -12,7 +12,7 @@ volatile int go_right;
 
 // from left -> right
 int four_sensors[4] = {LINE_1, LINE_2, LINE_3, LINE_4};
-int five_sensors[5] = {LINE_1, LINE_2, LINE_3, LINE_4, LINE_5};
+int five_sensors[5] = {LINE_0, LINE_1, LINE_2, LINE_3, LINE_4};
 
 int setup_line_sensors() {
 
@@ -42,8 +42,8 @@ int setup_line_sensors() {
 }
 
 void mapped_logic_mode(int four_vals[4]) {
-    int pattern = ((four_vals[0]) << 3) | ((four_sensors[1]) << 2) |
-                  ((four_vals[2]) << 1) | (four_sensors[3]);
+    int pattern = ((four_vals[0]) << 3) | ((four_vals[1]) << 2) |
+                  ((four_vals[2]) << 1) | (four_vals[3]);
 
     // legend
     // 0 -> means no line detected
@@ -123,7 +123,7 @@ void weighted_average_mode() {
     int total_active = 0;
     int weights[5] = {-2, -1, 0, 1, 2};
 
-    for (int i = 0; i < 5; i++) {
+    for (int i = 0; i < 4; i++) {
         int val = get_gpio(five_sensors[i]);
         weighted_sum += val * weights[i];
         total_active += val;
@@ -138,7 +138,7 @@ void weighted_average_mode() {
         go_right = 0;
     } else if (average > 0) {
         go_right = 1;
-    } else {
+    } else if (average < 0) {
         go_left = 1;
     }
 }
@@ -168,21 +168,15 @@ void *detect_line(void *args) {
 
     while (keep_running) {
 
-        // reset initially
-        go_left = 0;
-        go_right = 0;
-
-        // helper for storing it in shared
-        // sensors
-        // might refactor who knows
-        int four_vals[4];
-        for (int i = 0; i < 4; i++) {
-            four_vals[i] = get_gpio(four_sensors[i]);
-            shared->sensors[i] = four_vals[i];
-        }
-
-        // default 4 four_sensors
         if (shared->sensor_mode == 0) {
+            // helper for storing it in shared
+            // sensors
+            // might refactor who knows
+            int four_vals[4];
+            for (int i = 0; i < 4; i++) {
+                four_vals[i] = get_gpio(four_sensors[i]);
+                shared->sensors[i] = four_vals[i];
+            }
             mapped_logic_mode(four_vals);
         } else if (shared->sensor_mode == 1) {
             weighted_average_mode();

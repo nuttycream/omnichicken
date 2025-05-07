@@ -56,6 +56,8 @@ typedef struct {
 // [Can be made into a macro in the future]
 extern const ReferenceColor referenceColors[];
 
+void *detect_rgb(void *args);
+
 // Helper function to set up I2C device with
 // TCS34725 address
 int setup_tcs34725();

@@ -3,13 +3,12 @@
 
 #define NUM_LINE_SENSORS 4
 // from left to right ->
-#define LINE_1 13 // left side
-#define LINE_2 19 // left side center
-#define LINE_3 26 // right side center
-#define LINE_4 6  // right side
-
 // for the optional 5 sensor mode
-#define LINE_5 -1
+#define LINE_0 5  //tgemp
+#define LINE_1 6  // left side
+#define LINE_2 13 // left side center
+#define LINE_3 19 // right side center
+#define LINE_4 26 // right side
 
 // for reading from the sensors
 // if we have them all at each 'zone'

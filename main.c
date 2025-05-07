@@ -6,6 +6,7 @@
 #include "motor_encoder.h"
 #include "obstacle.h"
 #include "pigpio.h"
+#include "rgb.h"
 #include "sig.h"
 #include "term.h"
 
@@ -49,6 +50,14 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    /*
+    printf("Setting up rgb sensor\n");
+    if (setup_tcs34725() < 0) {
+        fprintf(stderr, "error: failed to setup rgb sensors\n");
+        return EXIT_FAILURE;
+    }
+    */
+
     printf("Setting up line sensors\n");
     if (setup_line_sensors() < 0) {
         fprintf(stderr, "error: failed to init line sensors\n");
@@ -84,7 +93,7 @@ int main(int argc, char *argv[]) {
         .go_left = -1,
         .go_right = -1,
         .sensors = {0, 0, 0, 0},
-        .sensor_mode = 0,
+        .sensor_mode = 1,
         .bot_mode = 0,
     };
 
@@ -105,6 +114,14 @@ int main(int argc, char *argv[]) {
     printf("Creating thread for line detection\n");
     if (pthread_create(&threads[1], NULL, detect_line, &shared) != 0) {
         fprintf(stderr, "error: failed to create line detection thread\n");
+        cleanup_everything();
+        return EXIT_FAILURE;
+    }
+
+    // ------ RGB Detection
+    printf("Creating thread for rgb detection\n");
+    if (pthread_create(&threads[1], NULL, detect_rgb, &shared) != 0) {
+        fprintf(stderr, "error: failed to create rgb detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
     }
@@ -132,20 +149,20 @@ int main(int argc, char *argv[]) {
             if (shared.direction == FORWARD) {
                 run_motor(MOTORA, MAX_SPEED, FORWARD);
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
-                run_motor(MOTORC, MAX_SPEED, FORWARD);
+                stop_motor(MOTORC);
 
                 // LOL
                 shared.motor_power[0] = 100;
                 shared.motor_power[1] = 100;
-                shared.motor_power[2] = 100;
+                shared.motor_power[2] = 0;
             } else if (shared.direction == BACKWARD) {
                 run_motor(MOTORA, MAX_SPEED, BACKWARD);
                 run_motor(MOTORB, MAX_SPEED, BACKWARD);
-                run_motor(MOTORC, MAX_SPEED, BACKWARD);
+                stop_motor(MOTORC);
 
                 shared.motor_power[0] = -100;
                 shared.motor_power[1] = -100;
-                shared.motor_power[2] = -100;
+                shared.motor_power[2] = 0;
             } else if (shared.direction == ROTATE_LEFT) {
                 run_motor(MOTORA, MAX_SPEED, BACKWARD);
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
