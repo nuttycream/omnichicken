@@ -50,13 +50,11 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    /*
     printf("Setting up rgb sensor\n");
     if (setup_tcs34725() < 0) {
         fprintf(stderr, "error: failed to setup rgb sensors\n");
         return EXIT_FAILURE;
     }
-    */
 
     printf("Setting up line sensors\n");
     if (setup_line_sensors() < 0) {
