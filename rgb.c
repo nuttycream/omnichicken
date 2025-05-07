@@ -16,6 +16,7 @@
 *
 * ***********************************************************************/
 #include "rgb.h"
+#include "gpio.h"
 #include "i2c.h"
 #include "sig.h"
 
@@ -136,6 +137,12 @@ int setup_tcs34725() {
 // Sends raw color data from TCS34725 sensor
 int read_tcs34725_color(ColorData *data) {
     char buffer[8];
+
+    if (I2C_setSlaveAddress(TCS34725_ADDR) < 0) {
+        printf("error: failed to set slave address\n");
+        return -1;
+    }
+
     if (I2C_read(COMMAND_BIT | CDATAL, buffer, 8) < 0) {
         printf("error: failed to read color data\n");
         return -1;
