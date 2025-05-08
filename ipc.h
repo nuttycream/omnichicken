@@ -29,10 +29,18 @@ typedef struct {
     // line following: 0
     // obstacle tracking/avoidance: 1
     // man control: 2
+    // wander mode: 3
     int bot_mode;
 
     // osbtacle stuff
+    // whether or not it detects
+    // an obstacle
     int obstacle;
+
+    // mode to switch between
+    // 0 - obstacle tracking
+    // 1 - obstacle avoidance
+    int obstacle_mode;
 
     // line following stuff
     int go_left;

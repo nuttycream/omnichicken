@@ -33,6 +33,60 @@ int setup_obstacle() {
     return 0;
 }
 
+void obstacle_tracking() {
+    // we track here using
+    // vector controls
+    // to strafe around the object
+
+    // TODO:
+    // refactor out detect_obstacle
+    // ensure that just sets obstacle_detected
+    // continuously
+    // create a separate function
+    // for getting the distance
+    // keep track of the distance
+    // compare it here
+    // if the distance +- 1 from the safe distance
+    // move towards it
+    // ensure it remains within that distance
+    // as it strafes
+    while (keep_running) {
+    }
+}
+
+void obstacle_avoidance() {
+    // keep rotating and checking using side
+    // mounted obstacle sensors
+    // to go right
+    while (keep_running) {
+    }
+}
+
+// note
+// this will keep running as we are
+// in obstacle mode
+// until the edge sensors
+// re pick up the line
+int obstacle_mode(Shared *shared) {
+
+    // high level overview
+    // keep distance within margin of error +-1
+    // strafe/avoid
+    // SAFE_DISTANCE_CM
+    if (shared->obstacle_mode == 0) {
+        obstacle_tracking();
+    } else if (shared->obstacle_mode == 1) {
+        obstacle_avoidance();
+    }
+
+    return 0;
+}
+
+// this runs asynchronously
+// only to detect the obstacle the first time
+// after it detects it the first time it
+// switches to obstacle
+// tracking/avoidance mode
 void *detect_obstacle(void *args) {
 
     Shared *shared = args;
