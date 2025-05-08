@@ -138,6 +138,7 @@ int main(int argc, char *argv[]) {
     printf("================================\n");
     printf("To toggle manual ctrl press 'r/R'\n");
     printf("To toggle sensor mode press 't/T'\n");
+    printf("To switch obstacle mode press 'z/Z'\n");
     printf("================================\n");
     printf("\n");
 
@@ -172,13 +173,44 @@ int main(int argc, char *argv[]) {
 
         } else {
 
-            // rotate for now until no obstacle detected
             if (obstacle_detected == 1) {
-                run_motor(MOTORA, MAX_SPEED, BACKWARD);
-                run_motor(MOTORB, MAX_SPEED, FORWARD);
-                run_motor(MOTORC, MAX_SPEED, BACKWARD);
+                // pause
+                stop_motor(MOTORA);
+                stop_motor(MOTORB);
+                stop_motor(MOTORC);
 
-                continue;
+                // enter confirmation loop
+                // this will break once the
+                // timer reaches 2 seconds
+                // this is to confirm whether or
+                // not an obstacle is truly there
+                int timer = 0;
+                while (timer < 2) {
+                    if (obstacle_detected == 0) {
+                        break;
+                    } else {
+                        timer++;
+                    }
+                    sleep(1);
+                }
+
+                if (timer == 2) {
+                    // note
+                    // this will keep running as we are
+                    // in obstacle mode
+                    // until the edge sensors
+                    // re pick up the line
+
+                    // high level overview
+                    // keep distance within margin of error +-1
+                    // strafe/avoid
+                    // SAFE_DISTANCE_CM
+                    if (shared.obstacle_mode == 0) {
+                        obstacle_tracking();
+                    } else if (shared.obstacle_mode == 1) {
+                        obstacle_avoidance();
+                    }
+                }
             }
 
             // handle CORRECTING FOR LOST LINE ON LEFT

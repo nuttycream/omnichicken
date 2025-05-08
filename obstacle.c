@@ -59,27 +59,18 @@ void obstacle_avoidance() {
     // mounted obstacle sensors
     // to go right
     while (keep_running) {
+
+        /*
+            // rotate for now until no obstacle detected
+            if (obstacle_detected == 1) {
+                run_motor(MOTORA, MAX_SPEED, BACKWARD);
+                run_motor(MOTORB, MAX_SPEED, FORWARD);
+                run_motor(MOTORC, MAX_SPEED, BACKWARD);
+
+                continue;
+            }
+        */
     }
-}
-
-// note
-// this will keep running as we are
-// in obstacle mode
-// until the edge sensors
-// re pick up the line
-int obstacle_mode(Shared *shared) {
-
-    // high level overview
-    // keep distance within margin of error +-1
-    // strafe/avoid
-    // SAFE_DISTANCE_CM
-    if (shared->obstacle_mode == 0) {
-        obstacle_tracking();
-    } else if (shared->obstacle_mode == 1) {
-        obstacle_avoidance();
-    }
-
-    return 0;
 }
 
 // this runs asynchronously

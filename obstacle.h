@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <sys/time.h>
 #include <time.h>
@@ -12,6 +13,8 @@
 
 extern volatile int obstacle_detected;
 
+void obstacle_tracking();
+void obstacle_avoidance();
 int setup_obstacle();
 void *detect_obstacle(void *args);
 long long get_microseconds();

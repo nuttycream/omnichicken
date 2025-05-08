@@ -23,10 +23,6 @@ void *listen_input(void *args) {
 
             if (ch == 'r' || ch == 'R') {
                 allow_man_ctrl = !allow_man_ctrl;
-                shared->direction = -1;
-                shared->motor_power[0] = 0;
-                shared->motor_power[1] = 0;
-                shared->motor_power[2] = 0;
 
                 printf("Switched to %s mode\n",
                        allow_man_ctrl ? "manual" : "auto");
@@ -42,6 +38,17 @@ void *listen_input(void *args) {
                                         "2 sensor simple mode"};
 
                 printf("Switched to %s mode\n", modes[shared->sensor_mode]);
+                continue;
+            }
+
+            // switch obstacle mode
+            if (ch == 'z' || ch == 'Z') {
+                shared->obstacle_mode = !shared->obstacle_mode;
+
+                const char *modes[2] = {"tracking", "avoidance"};
+
+                printf("Switched to obstacle %s mode\n",
+                       modes[shared->sensor_mode]);
                 continue;
             }
 
@@ -61,9 +68,6 @@ void *listen_input(void *args) {
                         break;
                     case 'x':
                         shared->direction = -1;
-                        shared->motor_power[0] = 0;
-                        shared->motor_power[1] = 0;
-                        shared->motor_power[2] = 0;
                         break;
                 }
             }
