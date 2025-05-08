@@ -149,42 +149,25 @@ int main(int argc, char *argv[]) {
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
                 stop_motor(MOTORC);
 
-                // LOL
-                shared.motor_power[0] = 100;
-                shared.motor_power[1] = 100;
-                shared.motor_power[2] = 0;
             } else if (shared.direction == BACKWARD) {
                 run_motor(MOTORA, MAX_SPEED, BACKWARD);
                 run_motor(MOTORB, MAX_SPEED, BACKWARD);
                 stop_motor(MOTORC);
 
-                shared.motor_power[0] = -100;
-                shared.motor_power[1] = -100;
-                shared.motor_power[2] = 0;
             } else if (shared.direction == ROTATE_LEFT) {
                 run_motor(MOTORA, MAX_SPEED, BACKWARD);
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
                 run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-                shared.motor_power[0] = -100;
-                shared.motor_power[1] = 100;
-                shared.motor_power[2] = -100;
             } else if (shared.direction == ROTATE_RIGHT) {
                 run_motor(MOTORA, MAX_SPEED, FORWARD);
                 run_motor(MOTORB, MAX_SPEED, BACKWARD);
                 run_motor(MOTORC, MAX_SPEED, FORWARD);
 
-                shared.motor_power[0] = 100;
-                shared.motor_power[1] = -100;
-                shared.motor_power[2] = 100;
             } else if (shared.direction == -1) {
                 stop_motor(MOTORA);
                 stop_motor(MOTORB);
                 stop_motor(MOTORC);
-
-                shared.motor_power[0] = 0;
-                shared.motor_power[1] = 0;
-                shared.motor_power[2] = 0;
             }
 
         } else {
@@ -194,10 +177,6 @@ int main(int argc, char *argv[]) {
                 run_motor(MOTORA, MAX_SPEED, BACKWARD);
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
                 run_motor(MOTORC, MAX_SPEED, BACKWARD);
-
-                shared.motor_power[0] = 0;
-                shared.motor_power[1] = 0;
-                shared.motor_power[2] = 0;
 
                 continue;
             }
