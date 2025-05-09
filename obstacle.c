@@ -1,6 +1,9 @@
 #include "obstacle.h"
+#include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
+#include "motor.h"
+#include "physics.h"
 #include "sig.h"
 
 #include <stdio.h>
@@ -50,6 +53,11 @@ void obstacle_tracking() {
     // move towards it
     // ensure it remains within that distance
     // as it strafes
+
+    // NEW IDEA
+    // dont care about obstacle sensors after here
+    // we just move around the object in a FIXED half
+    // circle
     while (keep_running) {
     }
 }
@@ -60,16 +68,14 @@ void obstacle_avoidance() {
     // to go right
     while (keep_running) {
 
-        /*
-            // rotate for now until no obstacle detected
-            if (obstacle_detected == 1) {
-                run_motor(MOTORA, MAX_SPEED, BACKWARD);
-                run_motor(MOTORB, MAX_SPEED, FORWARD);
-                run_motor(MOTORC, MAX_SPEED, BACKWARD);
+        // rotate for now until no obstacle detected
+        if (obstacle_detected == 1) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
 
-                continue;
-            }
-        */
+            continue;
+        }
     }
 }
 
