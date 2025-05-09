@@ -73,9 +73,13 @@ void obstacle_avoidance() {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
             run_motor(MOTORC, MAX_SPEED, BACKWARD);
-
             continue;
         }
+
+        // should reach here
+        // when no obstacle is detected
+        // then continue along the main loop
+        return;
     }
 }
 
