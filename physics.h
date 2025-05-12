@@ -4,7 +4,8 @@
 #define PULSES_PER_REV 540.0
 #define WHEEL_RADIUS 0.06 // in meters 6.5cm
 #define PI 3.1415
-#define R 0.15 // distance from center to wheel, in meters
+#define D 0.15     // distance from center to wheel, in meters
+#define SQRT 0.866 // sqrt(3) / 2.0
 
 extern double dt;
 extern int last_ticks_1;

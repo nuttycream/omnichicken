@@ -27,9 +27,9 @@ double pid_update(PID *pid, double error, double dt) {
 
 void compute_ik(double vx, double vy, double omega, double *v1, double *v2,
                 double *v3) {
-    *v1 = -0.5 * vx + (sqrt(3) / 2.0) * vy + R * omega;
-    *v2 = -0.5 * vx - (sqrt(3) / 2.0) * vy + R * omega;
-    *v3 = vx + R * omega;
+    *v1 = (-0.5 * vx + SQRT * vy + D * omega) / WHEEL_RADIUS; // MOTORA
+    *v2 = (-0.5 * vx - SQRT * vy + D * omega) / WHEEL_RADIUS; // MOTORB
+    *v3 = (vx + D * omega) / WHEEL_RADIUS;                    // MOTORC
 }
 
 double compute_velocity(int ticks, int *last_ticks, double dt) {
@@ -39,3 +39,10 @@ double compute_velocity(int ticks, int *last_ticks, double dt) {
     double speed = revs * 2 * PI * WHEEL_RADIUS / dt;   // m/s
     return speed;
 }
+
+/*
+ * For reading the counter of the motor encoder, how are we able to read the individual
+ * motors from both motors that are attached, from what we can see, it only seems like
+ * we read from the encoder, but aren't sure which motor it's reading from, if two are
+ * connected to one encoder.
+*/
