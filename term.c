@@ -52,7 +52,7 @@ void *listen_input(void *args) {
                 continue;
             }
 
-            if (shared->bot_mode) {
+            if (shared->bot_mode == MANUAL_CTRL_MODE) {
                 switch (ch) {
                     case 'w':
                         shared->direction = FORWARD;
