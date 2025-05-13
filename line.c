@@ -117,7 +117,7 @@ void mapped_logic_mode(int four_vals[4]) {
 }
 
 // handle explicitly for 5 sensors
-void weighted_average_mode() {
+void weighted_average_mode(Shared *shared) {
 
     int weighted_sum = 0;
     int total_active = 0;
@@ -127,6 +127,7 @@ void weighted_average_mode() {
         int val = get_gpio(five_sensors[i]);
         weighted_sum += val * weights[i];
         total_active += val;
+        shared->sensors[i] = val;
     }
 
     int average = total_active == 0 ? 999 : weighted_sum / total_active;
@@ -179,7 +180,7 @@ void *detect_line(void *args) {
             }
             mapped_logic_mode(four_vals);
         } else if (shared->sensor_mode == 1) {
-            weighted_average_mode();
+            weighted_average_mode(shared);
         } else if (shared->sensor_mode == 2) {
             two_sensor_mode();
         }

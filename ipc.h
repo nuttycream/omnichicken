@@ -51,7 +51,7 @@ typedef struct {
     // 2 -> two sensor simple mode
     int sensor_mode;
 
-    int sensors[4];
+    int sensors[5];
 } Shared;
 
 int create_shared(Shared *shared);
