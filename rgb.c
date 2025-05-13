@@ -41,7 +41,6 @@ void *detect_rgb(void *args) {
     // Main loop
     // Continuously read sensor data until an interrupt
     while (keep_running) {
-        return NULL;
         ColorData color;
 
         // Reads the color data from sensor

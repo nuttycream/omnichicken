@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
+#include "line.h"
 #include "motor.h"
 #include "physics.h"
 #include "sig.h"
@@ -71,12 +72,12 @@ void obstacle_tracking() {
     // and tested
 
     // radius of circular path in cm
-    float radius = 0.25;
+    float radius = 100;
     // radians per econd, positive for counter clockwise
-    float angular_speed = 0.5;
+    float angular_speed = -1.5;
 
 // rpm of motors
-#define MAX_RPM 300
+#define MAX_RPM 130
 
     printf("obstacle track deez.....\n");
 
@@ -96,7 +97,8 @@ void obstacle_tracking() {
 
         // Compute wheel speeds using inverse kinematics
         double v1, v2, v3;
-        compute_ik(vx, vy, omega, &v1, &v2, &v3);
+        //compute_ik(vx, vy, omega, &v1, &v2, &v3);
+        compute_ik(0, 1, 0, &v1, &v2, &v3);
 
         // Convert angular velocities to motor speeds (0-100%)
         int speed1 = (int)(fabs(v1) / (2 * PI) * 60 * 100 / MAX_RPM);
@@ -145,14 +147,34 @@ void obstacle_tracking() {
         } 
         */
 
+        curr_time = time(NULL);
+        // detect edge sensors
+        // return from obstacle mode
+        /*
+        if (curr_time - start_time > 2 && edge_left == 1) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+            printf("edge detect left exiting\n");
+            break;
+        } else if (curr_time - start_time > 2 && edge_right == 1) {
+            run_motor(MOTORA, MAX_SPEED, FORWARD);
+            run_motor(MOTORB, MAX_SPEED, BACKWARD);
+            run_motor(MOTORC, MAX_SPEED, FORWARD);
+            printf("edge detect right exiting\n");
+            break;
+        }
+        */
+
         // Safety check: if obstacle is no longer detected
-        if (obstacle_detected == 0) {
+        /*
+        if (curr_time - start_time > 5 && obstacle_detected == 0) {
             printf("obstacle no longer detected exiting obstacle tracking\n");
             break;
         }
+        */
 
         // Safety timeout
-        curr_time = time(NULL);
         if (curr_time - start_time > timeout_secs) {
             printf("timeout reached for obstacle tracking\n");
             break;
@@ -173,12 +195,6 @@ void obstacle_avoidance() {
     while (keep_running) {
 
         // rotate for now until no obstacle detected
-        if (obstacle_detected == 1) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
-            continue;
-        }
 
         // should reach here
         // when no obstacle is detected

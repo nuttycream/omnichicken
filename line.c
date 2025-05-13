@@ -1,4 +1,5 @@
 #include "line.h"
+#include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
 #include "sig.h"
@@ -9,6 +10,9 @@
 volatile int found_line = 0;
 volatile int go_left;
 volatile int go_right;
+
+volatile int edge_left;
+volatile int edge_right;
 
 // from left -> right
 int four_sensors[4] = {LINE_1, LINE_2, LINE_3, LINE_4};
@@ -39,6 +43,42 @@ int setup_line_sensors() {
     }
 
     return 0;
+}
+
+int setup_edge_sensors() {
+    if (gpio == NULL) {
+        fprintf(stderr, "error gpio not setup");
+        return -1;
+    }
+
+    if (set_gpio_inp(EDGE_SENSOR_LEFT) < 0) {
+        fprintf(stderr, "error failed to setup edge sensor left");
+        return -1;
+    }
+
+    if (set_gpio_inp(EDGE_SENSOR_RIGHT) < 0) {
+        fprintf(stderr, "error failed to setup edge sensor right");
+        return -1;
+    }
+
+    return 0;
+}
+
+void *detect_edge(void *args) {
+
+    if (get_gpio(EDGE_SENSOR_LEFT) == 0) {
+        edge_left = 1;
+    } else if (get_gpio(EDGE_SENSOR_LEFT) == 1) {
+        edge_left = 0;
+    }
+
+    if (get_gpio(EDGE_SENSOR_RIGHT) == 0) {
+        edge_right = 1;
+    } else if (get_gpio(EDGE_SENSOR_RIGHT) == 1) {
+        edge_right = 0;
+    }
+
+    return NULL;
 }
 
 void mapped_logic_mode(int four_vals[4]) {

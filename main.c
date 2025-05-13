@@ -94,7 +94,7 @@ int main(int argc, char *argv[]) {
         .sensors = {0, 0, 0, 0},
         .sensor_mode = 1,
         .bot_mode = 0,
-        .obstacle_mode = 1,
+        .obstacle_mode = OBSTACLE_TRACKING_MODE,
     };
 
     shared_fd = create_shared(&shared);
@@ -118,9 +118,17 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    // ------ Edge Detection
+    printf("Creating thread for edge linedetection\n");
+    if (pthread_create(&threads[2], NULL, detect_edge, &shared) != 0) {
+        fprintf(stderr, "error: failed to create edge detection thread\n");
+        cleanup_everything();
+        return EXIT_FAILURE;
+    }
+
     // ------ RGB Detection
     printf("Creating thread for rgb detection\n");
-    if (pthread_create(&threads[1], NULL, detect_rgb, &shared) != 0) {
+    if (pthread_create(&threads[3], NULL, detect_rgb, &shared) != 0) {
         fprintf(stderr, "error: failed to create rgb detection thread\n");
         cleanup_everything();
         return EXIT_FAILURE;
@@ -178,8 +186,13 @@ int main(int argc, char *argv[]) {
             if (obstacle_detected == 1) {
 
                 if (shared.obstacle_mode == OBSTACLE_AVOIDANCE_MODE) {
-                    obstacle_avoidance();
-                } else {
+                    run_motor(MOTORA, MAX_SPEED, BACKWARD);
+                    run_motor(MOTORB, MAX_SPEED, FORWARD);
+                    run_motor(MOTORC, MAX_SPEED, BACKWARD);
+
+                    continue;
+
+                } else if (shared.obstacle_mode == OBSTACLE_TRACKING_MODE) {
                     // pause
                     stop_motor(MOTORA);
                     stop_motor(MOTORB);

@@ -19,8 +19,13 @@
 extern volatile int go_left;
 extern volatile int go_right;
 
-int setup_line_sensors();
+extern volatile int edge_left;
+extern volatile int edge_right;
 
+int setup_line_sensors();
+int setup_edge_sensors();
+
+void *detect_edge(void *args);
 void *detect_line(void *args);
 
 #endif /* ifndef LINE_H_ */

@@ -29,11 +29,14 @@
 #define OBSTACLE_TRACKING_MODE 0
 #define OBSTACLE_AVOIDANCE_MODE 1
 
+#define EDGE_SENSOR_LEFT 21
+#define EDGE_SENSOR_RIGHT 20
+
 // rate of acceleration/de-acceleration
 // 10ms default
-#define RATE 5000
+#define RATE 10000
 
 // for multithreading in main.c
-#define THREAD_CNT 4
+#define THREAD_CNT 5
 
 #endif /* ifndef CONSTANTS_H_ */
