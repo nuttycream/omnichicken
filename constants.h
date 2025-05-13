@@ -20,10 +20,14 @@
 #define MAX_SPEED 100
 #define MIN_SPEED 0
 
+// bot modes
 #define LINE_FOLLOWING_MODE 0
 #define OBSTACLE_MODE 1
 #define MANUAL_CTRL_MODE 2
 #define WANDER_MODE 3
+
+#define OBSTACLE_TRACKING_MODE 0
+#define OBSTACLE_AVOIDANCE_MODE 1
 
 // rate of acceleration/de-acceleration
 // 10ms default
