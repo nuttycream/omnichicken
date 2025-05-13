@@ -12,7 +12,6 @@
 #include <unistd.h>
 
 static struct termios orig_termios;
-volatile int allow_man_ctrl = 0;
 
 void *listen_input(void *args) {
     Shared *shared = args;
@@ -22,10 +21,11 @@ void *listen_input(void *args) {
             char ch = getch();
 
             if (ch == 'r' || ch == 'R') {
-                allow_man_ctrl = !allow_man_ctrl;
+                shared->bot_mode = (shared->bot_mode + 1) % 4;
 
-                printf("Switched to %s mode\n",
-                       allow_man_ctrl ? "manual" : "auto");
+                char *modes[4] = {"Line Following", "Obstacle", "Manual Ctrl",
+                                  "Wander"};
+                printf("Switched to %s mode\n", modes[shared->bot_mode]);
                 continue;
             }
 
@@ -33,9 +33,9 @@ void *listen_input(void *args) {
             if (ch == 't' || ch == 'T') {
                 shared->sensor_mode = (shared->sensor_mode + 1) % 3;
 
-                const char *modes[3] = {"4 sensor mapped logic",
-                                        "5 sensor weighted average",
-                                        "2 sensor simple mode"};
+                char *modes[3] = {"4 sensor mapped logic",
+                                  "5 sensor weighted average",
+                                  "2 sensor simple mode"};
 
                 printf("Switched to %s mode\n", modes[shared->sensor_mode]);
                 continue;
@@ -52,7 +52,7 @@ void *listen_input(void *args) {
                 continue;
             }
 
-            if (allow_man_ctrl) {
+            if (shared->bot_mode) {
                 switch (ch) {
                     case 'w':
                         shared->direction = FORWARD;

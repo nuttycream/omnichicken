@@ -9,6 +9,7 @@
 #include "rgb.h"
 #include "sig.h"
 #include "term.h"
+#include "wander.h"
 
 #include <fcntl.h>
 #include <pthread.h>
@@ -93,6 +94,7 @@ int main(int argc, char *argv[]) {
         .sensors = {0, 0, 0, 0},
         .sensor_mode = 1,
         .bot_mode = 0,
+        .obstacle_mode = 1,
     };
 
     shared_fd = create_shared(&shared);
@@ -136,7 +138,7 @@ int main(int argc, char *argv[]) {
 
     printf("\n");
     printf("================================\n");
-    printf("To toggle manual ctrl press 'r/R'\n");
+    printf("To toggle bot mode press 'r/R'\n");
     printf("To toggle sensor mode press 't/T'\n");
     printf("To switch obstacle mode press 'z/Z'\n");
     printf("================================\n");
@@ -144,7 +146,7 @@ int main(int argc, char *argv[]) {
 
     while (keep_running) {
 
-        if (allow_man_ctrl) {
+        if (shared.bot_mode == MANUAL_CTRL_MODE) {
             if (shared.direction == FORWARD) {
                 run_motor(MOTORA, MAX_SPEED, FORWARD);
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
@@ -171,7 +173,7 @@ int main(int argc, char *argv[]) {
                 stop_motor(MOTORC);
             }
 
-        } else {
+        } else if (shared.bot_mode == LINE_FOLLOWING_MODE) {
 
             if (obstacle_detected == 1) {
                 // pause
@@ -231,6 +233,8 @@ int main(int argc, char *argv[]) {
                 run_motor(MOTORB, MAX_SPEED, FORWARD);
                 stop_motor(MOTORC);
             }
+        } else if (shared.bot_mode == WANDER_MODE) {
+            wander_mode();
         }
 
         // dont handle failure for now

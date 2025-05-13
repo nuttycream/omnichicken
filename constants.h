@@ -23,7 +23,7 @@
 #define LINE_FOLLOWING_MODE 0
 #define OBSTACLE_MODE 1
 #define MANUAL_CTRL_MODE 2
-#define WANDER_MODE 2
+#define WANDER_MODE 3
 
 // rate of acceleration/de-acceleration
 // 10ms default

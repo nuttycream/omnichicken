@@ -3,8 +3,6 @@
 
 #include <termios.h>
 
-extern volatile int allow_man_ctrl;
-
 // should we have this on a seperate thread
 // to listen for inputs to queue?
 void *listen_input(void *args);
