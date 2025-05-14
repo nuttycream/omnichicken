@@ -94,7 +94,7 @@ int main(int argc, char *argv[]) {
         .sensors = {0, 0, 0, 0},
         .sensor_mode = 1,
         .bot_mode = 0,
-        .obstacle_mode = OBSTACLE_TRACKING_MODE,
+        .obstacle_mode = OBSTACLE_AVOIDANCE_MODE,
     };
 
     shared_fd = create_shared(&shared);
@@ -152,7 +152,20 @@ int main(int argc, char *argv[]) {
     printf("================================\n");
     printf("\n");
 
+    if (set_gpio_inp(BUTTON_PIN) < 0) {
+        printf("error: failed to set button input\n");
+        cleanup_everything();
+        return EXIT_FAILURE;
+    }
+
+    int button_pressed = 0;
     while (keep_running) {
+        int button_status = get_gpio(BUTTON_PIN);
+        if (button_status == 1 && button_pressed == 0) {
+            button_pressed = 1;
+        } else if (button_pressed == 0) {
+            continue;
+        }
 
         if (shared.bot_mode == MANUAL_CTRL_MODE) {
             if (shared.direction == FORWARD) {

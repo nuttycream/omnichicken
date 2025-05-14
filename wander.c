@@ -3,6 +3,7 @@
 #include "motor.h"
 #include "obstacle.h"
 #include "sig.h"
+#include "unistd.h"
 
 #include <stdlib.h>
 #include <time.h>
@@ -85,6 +86,7 @@ void wander_mode() {
                     stop_motor(MOTORC);
                 }
             }
+            sleep(1);
             break;
 
         case CHICKEN_ROTATE:
@@ -93,6 +95,7 @@ void wander_mode() {
                 time_remaining = (rand() % 5) + 2;
                 printf("wandering forward for %d s\n", time_remaining);
             }
+            sleep(1);
             break;
 
         case CHICKEN_STOP:
@@ -101,6 +104,7 @@ void wander_mode() {
                 time_remaining = (rand() % 5) + 2;
                 printf("wandering forward for %d s\n", time_remaining);
             }
+            sleep(1);
             break;
     }
 }

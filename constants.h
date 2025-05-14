@@ -10,6 +10,8 @@
 #define MOTORB 1
 #define MOTORC 2
 
+#define BUTTON_PIN 16
+
 #define PWM_FREQ 100
 
 #define FORWARD 0

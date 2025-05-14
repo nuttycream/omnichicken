@@ -98,12 +98,12 @@ void obstacle_tracking() {
         // Compute wheel speeds using inverse kinematics
         double v1, v2, v3;
         //compute_ik(vx, vy, omega, &v1, &v2, &v3);
-        compute_ik(0, 1, 0, &v1, &v2, &v3);
+        compute_ik(4, 0, 0, &v1, &v2, &v3);
 
         // Convert angular velocities to motor speeds (0-100%)
-        int speed1 = (int)(fabs(v1) / (2 * PI) * 60 * 100 / MAX_RPM);
-        int speed2 = (int)(fabs(v2) / (2 * PI) * 60 * 100 / MAX_RPM);
-        int speed3 = (int)(fabs(v3) / (2 * PI) * 60 * 100 / MAX_RPM);
+        int speed1 = (fabs(v1) / (2 * PI) * 60 * 100 / MAX_RPM);
+        int speed2 = (fabs(v2) / (2 * PI) * 60 * 100 / MAX_RPM);
+        int speed3 = (fabs(v3) / (2 * PI) * 60 * 100 / MAX_RPM);
 
         // Clamp speeds to valid range
         speed1 = (speed1 > 100) ? 100 : (speed1 < 0) ? 0 : speed1;
@@ -112,13 +112,17 @@ void obstacle_tracking() {
 
         // Set motor directions based on the sign of velocity
         int dir1 = (v1 >= 0) ? FORWARD : BACKWARD;
-        int dir2 = (v2 >= 0) ? FORWARD : BACKWARD;
+        int dir2 = (v2 >= 0) ? BACKWARD : FORWARD;
         int dir3 = (v3 >= 0) ? FORWARD : BACKWARD;
 
+        printf("speed 1: %d dir 1: %d\nspeed 2: %d dir 2: %d\nspeed 3: %d dir "
+               "3: %d\n",
+               speed1, dir1, speed2, dir2, speed3, dir3);
+
         // Run motors
-        run_motor(MOTORA, speed1, dir1);
-        run_motor(MOTORB, speed2, dir2);
-        run_motor(MOTORC, speed3, dir3);
+        run_motor(MOTORA, MAX_SPEED, dir1);
+        run_motor(MOTORB, MAX_SPEED, dir2);
+        run_motor(MOTORC, MAX_SPEED, dir3);
 
         // Sleep briefly to prevent CPU overuse
         usleep(10000); // 10 ms
