@@ -51,12 +51,6 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
-    printf("Setting up rgb sensor\n");
-    if (setup_tcs34725() < 0) {
-        fprintf(stderr, "error: failed to setup rgb sensors\n");
-        return EXIT_FAILURE;
-    }
-
     printf("Setting up line sensors\n");
     if (setup_line_sensors() < 0) {
         fprintf(stderr, "error: failed to init line sensors\n");
@@ -94,7 +88,8 @@ int main(int argc, char *argv[]) {
         .sensors = {0, 0, 0, 0},
         .sensor_mode = 1,
         .bot_mode = 0,
-        .obstacle_mode = OBSTACLE_TRACKING_MODE,
+              .obstacle_mode = OBSTACLE_TRACKING_MODE,
+        .allow_rgb = 1,
     };
 
     shared_fd = create_shared(&shared);
@@ -127,7 +122,7 @@ int main(int argc, char *argv[]) {
     }
 
     // ------ RGB Detection
-    printf("Creating thread for rgb detection\n");
+    printf("Creating thread for rgb detection (unused)\n");
     if (pthread_create(&threads[3], NULL, detect_rgb, &shared) != 0) {
         fprintf(stderr, "error: failed to create rgb detection thread\n");
         cleanup_everything();
@@ -149,6 +144,7 @@ int main(int argc, char *argv[]) {
     printf("To toggle bot mode press 'r/R'\n");
     printf("To toggle sensor mode press 't/T'\n");
     printf("To switch obstacle mode press 'z/Z'\n");
+    printf("To toggle rgb detection press 'y/Y'\n");
     printf("================================\n");
     printf("\n");
 
@@ -241,6 +237,22 @@ int main(int argc, char *argv[]) {
                         // SAFE_DISTANCE_CM
                         obstacle_tracking();
                     }
+                }
+            }
+
+            // handle color detection before the line
+            // detection logic
+            if (shared.allow_rgb == 1 && found_line == 0) {
+                // if red then stop, this will continue
+                // to stop unless we stop the program.
+                // otherwise do whatever
+                // should we add a delay to confirm?
+                // similar to object detection
+                if (check_color() == RED) {
+                    stop_motor(MOTORA);
+                    stop_motor(MOTORB);
+                    stop_motor(MOTORC);
+                    continue;
                 }
             }
 

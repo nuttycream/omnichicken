@@ -7,7 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 
-volatile int found_line = 0;
+volatile int found_line;
+
 volatile int go_left;
 volatile int go_right;
 
@@ -171,6 +172,16 @@ void weighted_average_mode(Shared *shared) {
     }
 
     int average = total_active == 0 ? 999 : weighted_sum / total_active;
+
+    // this is going to be mainly used
+    // by the rgb detection
+    // so when we lose the line
+    // we can also check for a color
+    if (total_active > 0) {
+        found_line = 1;
+    } else {
+        found_line = 0;
+    }
 
     if (average == 999) {
         // no line found?
