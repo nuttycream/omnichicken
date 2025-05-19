@@ -16,6 +16,9 @@
 // and change direction
 // based on which pinged?
 
+// for rgb
+extern volatile int found_line;
+
 extern volatile int go_left;
 extern volatile int go_right;
 
