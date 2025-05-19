@@ -51,6 +51,10 @@ typedef struct {
     // 2 -> two sensor simple mode
     int sensor_mode;
 
+    // 0 -> no
+    // 1 -> yes
+    int allow_rgb;
+
     int sensors[5];
 } Shared;
 

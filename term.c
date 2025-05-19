@@ -52,6 +52,15 @@ void *listen_input(void *args) {
                 continue;
             }
 
+            if (ch == 'y' || ch == 'Y') {
+                shared->allow_rgb = !shared->allow_rgb;
+
+                const char *modes[2] = {"detecting rgb", "ignoring rgb"};
+
+                printf("Switched to %s mode\n", modes[shared->allow_rgb]);
+                continue;
+            }
+
             if (shared->bot_mode == MANUAL_CTRL_MODE) {
                 switch (ch) {
                     case 'w':
