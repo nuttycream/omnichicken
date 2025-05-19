@@ -11,6 +11,11 @@
 #define FAR_DISTANCE_CM 40
 #define NOT_DETECT 80
 
+// rpm of motors
+#define MAX_RPM 130
+#define ALPHA 0.7
+#define BASE_SPEED 30
+
 #define TRIGGER_RATE 10
 
 extern volatile int obstacle_detected;

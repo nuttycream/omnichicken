@@ -2,12 +2,9 @@
 #include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
-#include "line.h"
 #include "motor.h"
-#include "physics.h"
 #include "sig.h"
 
-#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <unistd.h>
@@ -96,9 +93,6 @@ void obstacle_tracking() {
     // radians per econd, positive for counter clockwise
     float angular_speed = -1.5;
 
-// rpm of motors
-#define MAX_RPM 130
-
     printf("obstacle track deez.....\n");
 
     time_t start_time = time(NULL);
@@ -113,8 +107,6 @@ void obstacle_tracking() {
     float error = 0, prev_error = 0, integral = 0;
     float distance = distance_detected;
     float filtered_distance = distance;
-#define ALPHA 0.7
-#define BASE_SPEED 60
 
     while (keep_running) {
 
@@ -284,6 +276,13 @@ void obstacle_tracking() {
         curr_time = time(NULL);
         // detect edge sensors
         // return from obstacle mode
+        if (curr_time - start_time > 2) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+            printf("edge detect left exiting\n");
+            break;
+        }
         /*
         if (curr_time - start_time > 2 && edge_left == 1) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);

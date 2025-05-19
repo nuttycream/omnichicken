@@ -67,6 +67,8 @@ int setup_edge_sensors() {
 
 void *detect_edge(void *args) {
 
+    return NULL;
+
     if (get_gpio(EDGE_SENSOR_LEFT) == 0) {
         edge_left = 1;
     } else if (get_gpio(EDGE_SENSOR_LEFT) == 1) {
