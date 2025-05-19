@@ -30,6 +30,11 @@
 #define CONTROL_REG 0x0F
 #define CDATAL 0x14
 
+// we only care for red and green
+#define NONE 0
+#define RED 1
+#define GREEN 1
+
 // Raw RGB values
 typedef struct {
     uint16_t clear;
@@ -55,6 +60,11 @@ typedef struct {
 // Static global for reference colors, 16 [for now]
 // [Can be made into a macro in the future]
 extern const ReferenceColor referenceColors[];
+
+// gets the detected color
+// should only trigger when out of
+// line no detect
+int check_color();
 
 void *detect_rgb(void *args);
 

@@ -36,12 +36,55 @@ const ReferenceColor referenceColors[] = {
     {"Magenta", 255, 0, 255},
 };
 
+int check_color() {
+    ColorData color;
+
+    // gonna temporarily setup the rgb sensor
+    // for this instance
+    printf("temp setting up rgb sensor\n");
+    if (setup_tcs34725() < 0) {
+        fprintf(stderr, "error: failed to setup rgb sensors\n");
+        return NONE;
+    }
+
+    if (read_tcs34725_color(&color) != 0) {
+        printf("error: somehow failed to read color\n");
+        close_tcs34725();
+        return NONE;
+    }
+
+    close_tcs34725();
+
+    // we only care for red and green tape
+    int r = color.red > 255 ? 255 : color.red;
+    int g = color.green > 255 ? 255 : color.green;
+
+    printf("Color check: r: %d g:%d\n", r, g);
+
+    // if red is greater than
+    // green values, needs to check
+    if (r > g) {
+        return RED;
+    } else if (g > r) {
+        return GREEN;
+    }
+
+    // reaches here if we're out of bounds (gray/white)
+    return NONE;
+}
+
+// gonna be unused for now
+// since i2c address requires
+// a likely mutex which will add
+// overhead when we're rapidly switching
 void *detect_rgb(void *args) {
     // detect rgb code here
     // Main loop
     // Continuously read sensor data until an interrupt
     while (keep_running) {
         return NULL;
+
+        // unreached
         ColorData color;
 
         // Reads the color data from sensor
