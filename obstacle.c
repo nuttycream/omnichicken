@@ -276,6 +276,7 @@ void obstacle_tracking() {
         curr_time = time(NULL);
         // detect edge sensors
         // return from obstacle mode
+        /*
         if (curr_time - start_time > 2) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);
@@ -283,7 +284,6 @@ void obstacle_tracking() {
             printf("edge detect left exiting\n");
             break;
         }
-        /*
         if (curr_time - start_time > 2 && edge_left == 1) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
             run_motor(MOTORB, MAX_SPEED, FORWARD);

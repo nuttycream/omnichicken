@@ -88,8 +88,8 @@ int main(int argc, char *argv[]) {
         .sensors = {0, 0, 0, 0},
         .sensor_mode = 1,
         .bot_mode = 0,
-              .obstacle_mode = OBSTACLE_TRACKING_MODE,
-        .allow_rgb = 1,
+        .obstacle_mode = OBSTACLE_TRACKING_MODE,
+        .allow_rgb = 0,
     };
 
     shared_fd = create_shared(&shared);
@@ -248,6 +248,7 @@ int main(int argc, char *argv[]) {
                 // otherwise do whatever
                 // should we add a delay to confirm?
                 // similar to object detection
+
                 if (check_color() == RED) {
                     stop_motor(MOTORA);
                     stop_motor(MOTORB);
