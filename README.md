@@ -34,3 +34,7 @@ Optional Appendix:
 
 In addition to this will be the final running of your bot which will be recorded
 and an Individual submission about your team and experience.
+
+--------------------------------------------------------------------------------------------------------
+Since the pdf is too large, here is the link to it on Google Docs:
+https://docs.google.com/document/d/1vtTSu5j3XEjmwc6xyq5gQ9WjZBg1s7dEZPfWUa154xo/edit?usp=sharing
