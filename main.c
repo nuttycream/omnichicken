@@ -57,6 +57,11 @@ int main(int argc, char *argv[]) {
         return EXIT_FAILURE;
     }
 
+    printf("Setting up edge sensors\n");
+    if (setup_edge_sensors() < 0) {
+        fprintf(stderr, "error: failed to init edge sensors\n");
+        return EXIT_FAILURE;
+    }
     printf("Setting up C-c signal handler\n");
     setup_sig_handle();
 
@@ -89,7 +94,7 @@ int main(int argc, char *argv[]) {
         .sensor_mode = 1,
         .bot_mode = 0,
         .obstacle_mode = OBSTACLE_TRACKING_MODE,
-        .allow_rgb = 0,
+        .allow_rgb = 2,
     };
 
     shared_fd = create_shared(&shared);
@@ -146,6 +151,7 @@ int main(int argc, char *argv[]) {
     printf("To switch obstacle mode press 'z/Z'\n");
     printf("To toggle rgb detection press 'y/Y'\n");
     printf("================================\n");
+    printf("Press button to start...\n");
     printf("\n");
 
     if (set_gpio_inp(BUTTON_PIN) < 0) {
@@ -159,6 +165,7 @@ int main(int argc, char *argv[]) {
         /*
         int button_status = get_gpio(BUTTON_PIN);
         if (button_status == 1 && button_pressed == 0) {
+            printf("Button Pressed... Starting...\n");
             button_pressed = 1;
         } else if (button_pressed == 0) {
             continue;
@@ -248,12 +255,26 @@ int main(int argc, char *argv[]) {
                 // otherwise do whatever
                 // should we add a delay to confirm?
                 // similar to object detection
-
+                //
                 if (check_color() == RED) {
                     stop_motor(MOTORA);
                     stop_motor(MOTORB);
                     stop_motor(MOTORC);
-                    continue;
+                    cleanup_everything();
+                    return EXIT_SUCCESS;
+                }
+
+                if (check_color() == GREEN) {
+                    printf("FOUND GREEN\n");
+                    while (keep_running) {
+                        run_motor(MOTORA, MAX_SPEED / 2, BACKWARD);
+                        run_motor(MOTORB, MAX_SPEED / 2, FORWARD);
+                        run_motor(MOTORC, MAX_SPEED / 2, BACKWARD);
+                        sleep(5);
+                        if (found_line == 1) {
+                            continue;
+                        }
+                    }
                 }
             }
 

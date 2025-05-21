@@ -2,6 +2,7 @@
 #include "constants.h"
 #include "gpio.h"
 #include "ipc.h"
+#include "line.h"
 #include "motor.h"
 #include "sig.h"
 
@@ -98,7 +99,7 @@ void obstacle_tracking() {
     time_t start_time = time(NULL);
     time_t curr_time;
     // max time in tracking mode
-    int timeout_secs = 30;
+    int timeout_secs = 60;
 
     // PID constants
     float kp = 2.0, ki = 0.05, kd = 1.0;
@@ -276,6 +277,14 @@ void obstacle_tracking() {
         curr_time = time(NULL);
         // detect edge sensors
         // return from obstacle mode
+        if (curr_time - start_time > 5 && edge_left == 1) {
+            run_motor(MOTORA, MAX_SPEED, BACKWARD);
+            run_motor(MOTORB, MAX_SPEED, FORWARD);
+            run_motor(MOTORC, MAX_SPEED, BACKWARD);
+            printf("edge detect left exiting\n");
+            usleep(1500000); // 1.5s
+            break;
+        }
         /*
         if (curr_time - start_time > 2) {
             run_motor(MOTORA, MAX_SPEED, BACKWARD);
@@ -284,13 +293,7 @@ void obstacle_tracking() {
             printf("edge detect left exiting\n");
             break;
         }
-        if (curr_time - start_time > 2 && edge_left == 1) {
-            run_motor(MOTORA, MAX_SPEED, BACKWARD);
-            run_motor(MOTORB, MAX_SPEED, FORWARD);
-            run_motor(MOTORC, MAX_SPEED, BACKWARD);
-            printf("edge detect left exiting\n");
-            break;
-        } else if (curr_time - start_time > 2 && edge_right == 1) {
+        else if (curr_time - start_time > 2 && edge_right == 1) {
             run_motor(MOTORA, MAX_SPEED, FORWARD);
             run_motor(MOTORB, MAX_SPEED, BACKWARD);
             run_motor(MOTORC, MAX_SPEED, FORWARD);

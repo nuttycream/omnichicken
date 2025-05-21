@@ -31,7 +31,7 @@
 #define OBSTACLE_TRACKING_MODE 0
 #define OBSTACLE_AVOIDANCE_MODE 1
 
-#define EDGE_SENSOR_LEFT 21
+#define EDGE_SENSOR_LEFT 25
 #define EDGE_SENSOR_RIGHT 20
 
 // rate of acceleration/de-acceleration

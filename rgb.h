@@ -33,7 +33,7 @@
 // we only care for red and green
 #define NONE 0
 #define RED 1
-#define GREEN 1
+#define GREEN 2
 
 // Raw RGB values
 typedef struct {

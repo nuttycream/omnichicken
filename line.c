@@ -3,6 +3,7 @@
 #include "gpio.h"
 #include "ipc.h"
 #include "sig.h"
+#include "unistd.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -67,18 +68,12 @@ int setup_edge_sensors() {
 
 void *detect_edge(void *args) {
 
-    return NULL;
-
-    if (get_gpio(EDGE_SENSOR_LEFT) == 0) {
-        edge_left = 1;
-    } else if (get_gpio(EDGE_SENSOR_LEFT) == 1) {
-        edge_left = 0;
-    }
-
-    if (get_gpio(EDGE_SENSOR_RIGHT) == 0) {
-        edge_right = 1;
-    } else if (get_gpio(EDGE_SENSOR_RIGHT) == 1) {
-        edge_right = 0;
+    while (keep_running) {
+        if (get_gpio(EDGE_SENSOR_LEFT) == 0) {
+            edge_left = 0;
+        } else if (get_gpio(EDGE_SENSOR_LEFT) == 1) {
+            edge_left = 1;
+        }
     }
 
     return NULL;

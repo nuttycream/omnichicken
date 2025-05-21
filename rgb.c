@@ -41,7 +41,6 @@ int check_color() {
 
     // gonna temporarily setup the rgb sensor
     // for this instance
-    printf("temp setting up rgb sensor\n");
     if (setup_tcs34725() < 0) {
         fprintf(stderr, "error: failed to setup rgb sensors\n");
         return NONE;
@@ -58,15 +57,37 @@ int check_color() {
     // we only care for red and green tape
     int r = color.red > 255 ? 255 : color.red;
     int g = color.green > 255 ? 255 : color.green;
-
-    printf("Color check: r: %d g:%d\n", r, g);
+    int b = color.blue > 255 ? 255 : color.blue;
 
     // if red is greater than
     // green values, needs to check
-    if (r > g) {
+    if (r > g * 1.5 && g > 100) {
         return RED;
-    } else if (g > r) {
+    }
+
+    /*
+    if (g > r * 1.5 && r > 100) {
         return GREEN;
+    }
+    */
+
+    char hex[8];
+    tcs34725_to_hex(&color, hex);
+    printf("%s\n", hex);
+    if (strcmp("8AB188", hex) == 0) {
+        printf("%s\n", hex);
+        return GREEN;
+    } else if (strcmp("9EC79D", hex) == 0) {
+        printf("%s\n", hex);
+        return GREEN;
+    } else if (strcmp("B6FFEE", hex) == 0) {
+        printf("%s\n", hex);
+        return GREEN;
+    } else if (strcmp("CFFFFF", hex) == 0) {
+        printf("%s\n", hex);
+        return GREEN;
+    } else {
+        return NONE;
     }
 
     // reaches here if we're out of bounds (gray/white)
